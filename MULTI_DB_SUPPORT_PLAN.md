@@ -196,14 +196,18 @@ SQL이 아니어서 정규화·표시를 따로 만들어야 하므로 마지막
 - [x] 선행: 화면 출력 HTML 이스케이프
 - [x] 1단계 공통 기반: 대상 서버 어댑터(`anemometer/explain.py`, `anemometer/sources/`), 소스 유형(`anemometer/source_types.py`), 수집기 공통부와 `anemometer-collect`(`anemometer/collectors/`)
 - [x] MongoDB: 프로파일러 수집기, explain·인덱스·컬렉션 상태 어댑터
-- [ ] MSSQL
-- [ ] PostgreSQL
+- [~] MSSQL: Query Store 수집기, 실행계획(Query Store 계획 XML)·정의·크기 어댑터 작성, 단위 테스트 통과. **SQL Server 실서버 통합 테스트는 미실행** — 이 PC의 Docker 20.10이 SQL Server 이미지(zstd 압축 레이어)를 받지 못함. Docker 업그레이드 후 `tools/test_mssql.sh start`로 `tests/test_mssql.py` 실행 필요
+- [x] PostgreSQL: `pg_stat_statements` 스냅숏 차이 수집기, `EXPLAIN (GENERIC_PLAN)`·정의·통계 어댑터 (PostgreSQL 16으로 검증)
 - [ ] 화면 다듬기(DBMS별 지표 라벨)
 
 구현하면서 바꾼 점:
 - 시각은 UTC가 아니라 **수집기 설정의 시간대(기본: 현지 시각)** 로 저장한다. 기존 MySQL 데이터와 화면의 상대 날짜가 현지 시각 기준이기 때문이다.
 - MongoDB 체크섬은 `queryHash`를 쓰지 않고 네임스페이스와 쿼리 모양으로 직접 만든다. `queryHash`는 컬렉션이 달라도 같은 값이 나온다.
 - MongoDB 쓰기 작업의 영향 문서 수는 `Rows_affected` 컬럼에 저장한다.
+- MSSQL 드라이버는 pyodbc 대신 pymssql을 쓴다. 운영체제에 ODBC 드라이버를 따로 설치하지 않아도 되기 때문이다.
+- MSSQL·PostgreSQL 체크섬은 DB 이름과 `query_hash`/`queryid`로 만든다. 같은 문장이 여러 DB에 있으면 저장 키가 겹치기 때문이다.
+- PostgreSQL의 최대·최소 실행 시간은 리셋 이후 누적값이라 구간 값으로 쓸 수 없어 저장하지 않는다. 첫 수집은 기준 스냅숏만 남긴다.
+- Anemometer가 대상 서버에 실행하는 쿼리에는 `/* anemometer */` 표시를 달고, 수집할 때 제외한다.
 - 원본 포크에서 꺼져 있던 쿼리 상세 화면의 실행계획 표시는 `PLUGINS["show_explain"]`으로 켤 수 있게 했다(기본 꺼짐).
 
 ## 7. 착수 전에 정할 사항

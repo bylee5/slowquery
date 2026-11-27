@@ -118,3 +118,21 @@ def mssql_server() -> dict[str, Any]:
         raise ValueError(f"bad ANEMOMETER_TEST_MSSQL value: {url!r}")
     user, password, host, port = match.groups()
     return {"host": host, "port": int(port), "user": user, "password": password}
+
+
+@pytest.fixture(scope="session")
+def postgres_server() -> dict[str, Any]:
+    """Connection settings of the test PostgreSQL server (see tools/test_postgres.sh).
+
+    Tests using this fixture are skipped unless ANEMOMETER_TEST_POSTGRES is set
+    to ``user:password@host:port``.
+    """
+    pytest.importorskip("psycopg")
+    url = os.environ.get("ANEMOMETER_TEST_POSTGRES")
+    if not url:
+        pytest.skip("ANEMOMETER_TEST_POSTGRES is not set (start one with tools/test_postgres.sh)")
+    match = re.fullmatch(r"([^:@]+):([^@]*)@([^:]+):(\d+)", url)
+    if not match:
+        raise ValueError(f"bad ANEMOMETER_TEST_POSTGRES value: {url!r}")
+    user, password, host, port = match.groups()
+    return {"host": host, "port": int(port), "user": user, "password": password}

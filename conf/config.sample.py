@@ -390,4 +390,20 @@ COLLECTORS = {
     #     "uri": os.environ.get("ANEMOMETER_MONGO_URI", ""),
     #     "databases": ["app"],            # default: all user databases
     # },
+    # "pg1": {
+    #     "dbms": "postgresql",
+    #     "datasource": "pg",
+    #     "hostname": "pg1.example.com",
+    #     "host": "pg1.example.com", "port": 5432, "db": "postgres",
+    #     "user": "anemometer",
+    #     "password": os.environ.get("ANEMOMETER_PG_PASSWORD", ""),
+    # },
+    # "sql1": {
+    #     "dbms": "mssql",
+    #     "datasource": "mssql",
+    #     "hostname": "sql1.example.com",
+    #     "host": "sql1.example.com", "port": 1433,
+    #     "user": "anemometer",
+    #     "password": os.environ.get("ANEMOMETER_MSSQL_PASSWORD", ""),
+    # },
 }

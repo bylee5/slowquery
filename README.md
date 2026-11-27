@@ -45,23 +45,30 @@ pt-query-digest --user=anemometer --password=... \
 `scripts/anemometer_collect.sh` wraps this for cron: it turns the slow log on
 for an interval, digests it and turns it off again (see the script's header).
 
-### Other databases: MongoDB
+### Other databases: MongoDB, PostgreSQL, SQL Server
 
 Collectors read a DBMS's own statistics and store them in the same tables, so
-the same reports and reviews work for them. Supported so far: **MongoDB**
-(MSSQL and PostgreSQL are planned, see
+the same reports and reviews work for them (plan and status:
 [MULTI_DB_SUPPORT_PLAN.md](MULTI_DB_SUPPORT_PLAN.md)).
 
-1. Create the review tables for it (`install.sql`, e.g. as database
-   `mongo_query_log`) and add a datasource with `"source_type": "mongodb"`.
-2. Turn on the profiler on the MongoDB databases, e.g.
-   `db.setProfilingLevel(1, {slowms: 100})`.
-3. Install the driver (`pip install -e ".[mongodb]"`), add a `COLLECTORS`
-   entry (see `conf/config.sample.py`) and run `anemometer-collect`
+| DBMS | Source of statistics | Server setup | Driver extra |
+|---|---|---|---|
+| MongoDB | database profiler | `db.setProfilingLevel(1, {slowms: 100})` | `mongodb` |
+| PostgreSQL | `pg_stat_statements` | `shared_preload_libraries = 'pg_stat_statements'`, `CREATE EXTENSION pg_stat_statements` | `postgresql` |
+| SQL Server 2016+ | Query Store | `ALTER DATABASE ... SET QUERY_STORE = ON` | `mssql` (not yet tested against a real server) |
+
+1. Create the review tables for each source (`install.sql`, e.g. as database
+   `pg_query_log`) and add a datasource whose `source_type` is the DBMS
+   (`mongodb`, `postgresql`, `mssql`).
+2. Install the driver (`pip install -e ".[postgresql]"` etc.), add a
+   `COLLECTORS` entry (see `conf/config.sample.py` and the docstring of
+   `anemometer/collectors/<dbms>.py`) and run `anemometer-collect`
    periodically, e.g. every minute from cron.
-4. For execution plans, indexes and collection statistics on the query
-   page, let `PLUGINS["explain"]` return `{"dbms": "mongodb", "uri": ...}`
-   and set `PLUGINS["show_explain"] = True`.
+3. For execution plans, table/collection definitions and statistics on the
+   query page, let `PLUGINS["explain"]` return the connection details with a
+   `"dbms"` key and set `PLUGINS["show_explain"] = True`. Plans are never
+   executed: MongoDB uses `queryPlanner`, PostgreSQL 16+ `EXPLAIN
+   (GENERIC_PLAN)`, SQL Server the plan stored in Query Store.
 
 ### 3. Run the web application
 
@@ -98,6 +105,8 @@ export ANEMOMETER_TEST_MYSQL=root:test@127.0.0.1:33306
 .venv/bin/pytest                           # everything
 tools/test_mysql.sh stop                   # removes the container and its data
 tools/test_mongodb.sh start                # MongoDB tests: ANEMOMETER_TEST_MONGODB
+tools/test_postgres.sh start               # PostgreSQL tests: ANEMOMETER_TEST_POSTGRES
+tools/test_mssql.sh start                  # SQL Server tests: ANEMOMETER_TEST_MSSQL
 ```
 
 `tools/load_demo_data.py` fills the test server with a week of made-up digests

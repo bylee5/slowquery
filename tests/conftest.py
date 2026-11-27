@@ -100,3 +100,21 @@ def mongodb_uri() -> str:
     if not uri:
         pytest.skip("ANEMOMETER_TEST_MONGODB is not set (start one with tools/test_mongodb.sh)")
     return uri
+
+
+@pytest.fixture(scope="session")
+def mssql_server() -> dict[str, Any]:
+    """Connection settings of the test SQL Server (see tools/test_mssql.sh).
+
+    Tests using this fixture are skipped unless ANEMOMETER_TEST_MSSQL is set
+    to ``user:password@host:port``.
+    """
+    pytest.importorskip("pymssql")
+    url = os.environ.get("ANEMOMETER_TEST_MSSQL")
+    if not url:
+        pytest.skip("ANEMOMETER_TEST_MSSQL is not set (start one with tools/test_mssql.sh)")
+    match = re.fullmatch(r"([^:@]+):([^@]*)@([^:]+):(\d+)", url)
+    if not match:
+        raise ValueError(f"bad ANEMOMETER_TEST_MSSQL value: {url!r}")
+    user, password, host, port = match.groups()
+    return {"host": host, "port": int(port), "user": user, "password": password}

@@ -80,6 +80,7 @@ class Event:
     query_time: float = 0.0  # seconds
     rows_sent: int | None = None
     rows_examined: int | None = None
+    rows_affected: int | None = None
     full_scan: bool | None = None
     filesort: bool | None = None
 
@@ -142,7 +143,11 @@ def summarize_events(events: Iterable[Event], tz: tzinfo | None) -> Result:
             "ts_cnt": len(group),
         }
         row.update(metric_columns("Query_time", [e.query_time for e in group]))
-        for column, attribute in (("Rows_sent", "rows_sent"), ("Rows_examined", "rows_examined")):
+        for column, attribute in (
+            ("Rows_sent", "rows_sent"),
+            ("Rows_examined", "rows_examined"),
+            ("Rows_affected", "rows_affected"),
+        ):
             values = [getattr(e, attribute) for e in group if getattr(e, attribute) is not None]
             row.update(metric_columns(column, values))
         for column, attribute in (("Full_scan", "full_scan"), ("Filesort", "filesort")):

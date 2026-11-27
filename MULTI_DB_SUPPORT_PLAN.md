@@ -189,6 +189,23 @@ SQL이 아니어서 정규화·표시를 따로 만들어야 하므로 마지막
 
 ---
 
+## 진행 상황
+
+7절 결정에 따라 순서는 MongoDB → MSSQL → PostgreSQL로 진행한다(3절의 단계 번호 순서와 다름).
+
+- [x] 선행: 화면 출력 HTML 이스케이프
+- [x] 1단계 공통 기반: 대상 서버 어댑터(`anemometer/explain.py`, `anemometer/sources/`), 소스 유형(`anemometer/source_types.py`), 수집기 공통부와 `anemometer-collect`(`anemometer/collectors/`)
+- [x] MongoDB: 프로파일러 수집기, explain·인덱스·컬렉션 상태 어댑터
+- [ ] MSSQL
+- [ ] PostgreSQL
+- [ ] 화면 다듬기(DBMS별 지표 라벨)
+
+구현하면서 바꾼 점:
+- 시각은 UTC가 아니라 **수집기 설정의 시간대(기본: 현지 시각)** 로 저장한다. 기존 MySQL 데이터와 화면의 상대 날짜가 현지 시각 기준이기 때문이다.
+- MongoDB 체크섬은 `queryHash`를 쓰지 않고 네임스페이스와 쿼리 모양으로 직접 만든다. `queryHash`는 컬렉션이 달라도 같은 값이 나온다.
+- MongoDB 쓰기 작업의 영향 문서 수는 `Rows_affected` 컬럼에 저장한다.
+- 원본 포크에서 꺼져 있던 쿼리 상세 화면의 실행계획 표시는 `PLUGINS["show_explain"]`으로 켤 수 있게 했다(기본 꺼짐).
+
 ## 7. 착수 전에 정할 사항
 
 1. **범위**: A(분석 대상 확장)만

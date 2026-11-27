@@ -225,6 +225,10 @@ def explain_connection(sample):
     }
 
 
+# For other DBMSs return their details with a "dbms" key instead, e.g.
+#   {"dbms": "mongodb", "uri": "mongodb://user:pass@mongo1:27017"}
+# (see anemometer/sources/<dbms>.py). "show_explain": True shows the plan on
+# the query page.
 PLUGINS = {
     "visual_explain": "/usr/bin/pt-visual-explain",
     # percona toolkit has removed query advisor
@@ -366,4 +370,24 @@ REPORTS = {
             "sample": "DIGEST_TEXT",
         },
     },
+}
+
+
+# ---------------------------------------------------------------------------
+# Collectors for other DBMSs (run with ``anemometer-collect``)
+#
+# MySQL is collected with pt-query-digest. For MongoDB (and later MSSQL and
+# PostgreSQL) a collector reads the server's statistics and stores them in a
+# datasource's review tables (create them with install.sql; use the source
+# type of the DBMS, e.g. "source_type": "mongodb"). See
+# anemometer/collectors/<dbms>.py for each collector's settings.
+# ---------------------------------------------------------------------------
+COLLECTORS = {
+    # "mongo1": {
+    #     "dbms": "mongodb",
+    #     "datasource": "mongo",           # a DATASOURCES entry
+    #     "hostname": "mongo1.example.com",
+    #     "uri": os.environ.get("ANEMOMETER_MONGO_URI", ""),
+    #     "databases": ["app"],            # default: all user databases
+    # },
 }

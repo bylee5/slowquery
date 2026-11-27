@@ -87,3 +87,16 @@ def golden_params(name: str) -> list[Any]:
         pytest.param(case["input"], case["expected"], id=f"{i:02d}-{str(case['input'])[:40]!r}")
         for i, case in enumerate(load_golden(name))
     ]
+
+
+@pytest.fixture(scope="session")
+def mongodb_uri() -> str:
+    """URI of the test MongoDB server (see tools/test_mongodb.sh).
+
+    Tests using this fixture are skipped unless ANEMOMETER_TEST_MONGODB is set.
+    """
+    pytest.importorskip("pymongo")
+    uri = os.environ.get("ANEMOMETER_TEST_MONGODB")
+    if not uri:
+        pytest.skip("ANEMOMETER_TEST_MONGODB is not set (start one with tools/test_mongodb.sh)")
+    return uri

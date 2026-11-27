@@ -45,7 +45,14 @@ def _describe(value):
 def _php_defaults(by_source):
     """PHP kept per-source-type defaults nested inside the default block."""
     merged = dict(by_source["default"])
-    merged.update({name: values for name, values in by_source.items() if name != "default"})
+    merged.update(
+        {
+            name: values
+            for name, values in by_source.items()
+            # collector source types were added in the Python version
+            if name not in ("default", "mongodb", "mssql", "postgresql")
+        }
+    )
     return merged
 
 

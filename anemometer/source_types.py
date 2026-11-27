@@ -13,7 +13,8 @@ Datasources without a ``source_type`` behave like ``slow_query_log`` ("default")
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from collections.abc import Mapping
+from dataclasses import dataclass, field
 
 __all__ = ["SourceType", "digest_source_types", "source_type_info"]
 
@@ -27,6 +28,15 @@ class SourceType:
     code_language: str = "sql"
     definitions_title: str = "Create Table Statements"
     status_title: str = "Table Status"
+    # column name prefix -> what it means for this DBMS, for table headings
+    column_labels: Mapping[str, str] = field(default_factory=dict)
+
+    def column_label(self, column: str) -> str:
+        """Heading for a result column, e.g. Rows_examined_sum -> Docs_examined_sum."""
+        for prefix, label in self.column_labels.items():
+            if column.startswith(prefix):
+                return label + column[len(prefix) :]
+        return column
 
 
 _SOURCE_TYPES = {
@@ -41,8 +51,15 @@ _SOURCE_TYPES = {
             code_language="js",
             definitions_title="Indexes",
             status_title="Collection Status",
+            column_labels={
+                "Rows_sent": "Docs_returned",
+                "Rows_examined": "Docs_examined",
+                "Rows_affected": "Docs_affected",
+                "Full_scan": "Collection_scan",
+                "Filesort": "Blocking_sort",
+            },
         ),
-        SourceType("mssql"),
+        SourceType("mssql", column_labels={"Rows_examined": "Logical_reads"}),
         SourceType("postgresql"),
     )
 }

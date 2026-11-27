@@ -182,6 +182,7 @@ class Anemometer:
         if output not in ("json", "json2", "print_r", "table"):
             output = "table"
         data["callbacks"] = model.callbacks(model.source_type, output)
+        data["column_label"] = source_type_info(model.source_type).column_label
 
         if output == "json":
             self.write(report_json(data["columns"], data.get("result")))

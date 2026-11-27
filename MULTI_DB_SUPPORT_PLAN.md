@@ -198,7 +198,7 @@ SQL이 아니어서 정규화·표시를 따로 만들어야 하므로 마지막
 - [x] MongoDB: 프로파일러 수집기, explain·인덱스·컬렉션 상태 어댑터
 - [~] MSSQL: Query Store 수집기, 실행계획(Query Store 계획 XML)·정의·크기 어댑터 작성, 단위 테스트 통과. **SQL Server 실서버 통합 테스트는 미실행** — 이 PC의 Docker 20.10이 SQL Server 이미지(zstd 압축 레이어)를 받지 못함. Docker 업그레이드 후 `tools/test_mssql.sh start`로 `tests/test_mssql.py` 실행 필요
 - [x] PostgreSQL: `pg_stat_statements` 스냅숏 차이 수집기, `EXPLAIN (GENERIC_PLAN)`·정의·통계 어댑터 (PostgreSQL 16으로 검증)
-- [ ] 화면 다듬기(DBMS별 지표 라벨)
+- [x] 화면 다듬기: 소스 유형별 리포트 머리글(예: MongoDB `Rows_examined` → `Docs_examined`, MSSQL → `Logical_reads`)과 샘플 설정의 유형별 기본 컬럼
 
 구현하면서 바꾼 점:
 - 시각은 UTC가 아니라 **수집기 설정의 시간대(기본: 현지 시각)** 로 저장한다. 기존 MySQL 데이터와 화면의 상대 날짜가 현지 시각 기준이기 때문이다.

@@ -275,6 +275,7 @@ def test_collect_and_show(mysql_db, mongodb_uri, workload):
         "&dimension-ts_min_end=2100-01-01"
     ).get_data(as_text=True)
     assert find["checksum"] in report
+    assert "<th>Docs_examined_sum</th>" in report  # MongoDB meaning of Rows_examined
 
     page = client.get(f"/?action=show_query&datasource=mongo&checksum={find['checksum']}")
     html = page.get_data(as_text=True)

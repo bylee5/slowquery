@@ -37,7 +37,7 @@ $( function ()  {
 		<thead>
 			<tr>
 				{% for c in columns or [] %}
-					<th>{{ c }}</th>
+					<th>{{ column_label(c) if column_label is defined else c }}</th>
 				{% endfor %}
 			</tr>
 		</thead>

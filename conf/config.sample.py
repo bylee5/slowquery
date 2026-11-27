@@ -168,6 +168,50 @@ REPORT_DEFAULTS = {
     },
 }  # fmt: skip
 
+# Collected sources (see COLLECTORS) don't have every pt-query-digest metric;
+# show the ones they fill in.
+_COLLECTED_REPORT = {
+    "fact-group": "checksum",
+    "fact-order": "Query_time_sum DESC",
+    "fact-limit": "20",
+    "dimension-ts_min_start": relative_time("-1 day"),
+    "dimension-ts_min_end": relative_time("now"),
+}
+REPORT_DEFAULTS["mongodb"] = {
+    **_COLLECTED_REPORT,
+    "table_fields": [
+        "checksum",
+        "snippet",
+        "query_time_avg",
+        "ts_cnt",
+        "Query_time_sum",
+        "Rows_sent_sum",
+        "Rows_examined_sum",
+        "Rows_affected_sum",
+        "Full_scan_sum",
+        "Filesort_sum",
+    ],
+}
+REPORT_DEFAULTS["postgresql"] = {
+    **_COLLECTED_REPORT,
+    "table_fields": [
+        "checksum",
+        "snippet",
+        "query_time_avg",
+        "rows_sent_avg",
+        "ts_cnt",
+        "Query_time_sum",
+        "Rows_sent_sum",
+    ],
+}
+REPORT_DEFAULTS["mssql"] = {
+    **_COLLECTED_REPORT,
+    "table_fields": [
+        "checksum", "snippet", "query_time_avg", "rows_sent_avg", "ts_cnt",
+        "Query_time_sum", "Rows_sent_sum", "Rows_examined_sum",
+    ],
+}  # fmt: skip
+
 GRAPH_DEFAULTS = {
     "default": {
         "fact-group": "minute_ts",

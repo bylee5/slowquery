@@ -1,9 +1,9 @@
 """Page rendering: Jinja2 templates plus the JSON / debug outputs of the report API.
 
 The templates in ``anemometer/templates`` were converted from the original PHP
-views and keep their markup. Like the PHP views they print values *without*
-HTML escaping (autoescape is off) so the output stays identical; see
-PORTING_PLAN.md (decision 1: port as-is, fix afterwards).
+views and keep their markup. Values are HTML-escaped (autoescape); inside
+``<script>`` blocks use the ``js`` filter, which emits a JSON literal that is
+safe to embed in HTML.
 """
 
 from __future__ import annotations
@@ -14,8 +14,9 @@ from collections.abc import Callable, Iterable, Mapping, Sequence
 from datetime import datetime, tzinfo
 from typing import Any
 
-from jinja2 import Environment, PackageLoader, nodes
+from jinja2 import Environment, PackageLoader, Undefined, nodes
 from jinja2.compiler import CodeGenerator, Frame
+from markupsafe import Markup, escape
 
 from anemometer.util.hexconv import dec2hex
 
@@ -104,6 +105,19 @@ def php_json_encode(value: Any) -> str:
     return json.dumps(value, ensure_ascii=True, separators=(",", ":")).replace("/", "\\/")
 
 
+_JS_ESCAPES = {"<": r"\u003c", ">": r"\u003e", "&": r"\u0026", "'": r"\u0027"}
+
+
+def js_literal(value: Any) -> Markup:
+    """A JSON literal for use inside <script>: "</script>", "&" and quotes are escaped."""
+    if isinstance(value, Undefined):
+        value = ""  # PHP printed nothing for an unset variable
+    text = php_json_encode(value)
+    for char, replacement in _JS_ESCAPES.items():
+        text = text.replace(char, replacement)
+    return Markup(text)
+
+
 def print_r(value: Any, indent: int = 0) -> str:
     """PHP print_r() output for scalars, lists and dicts."""
     if isinstance(value, (Mapping, list, tuple)):
@@ -159,13 +173,14 @@ class _PhpEnvironment(Environment):
 def make_environment() -> Environment:
     env = _PhpEnvironment(
         loader=PackageLoader("anemometer", "templates"),
-        autoescape=False,
+        autoescape=True,
         finalize=php_echo,
         trim_blocks=True,
         lstrip_blocks=True,
         keep_trailing_newline=True,
     )
     env.filters["php_json"] = php_json_encode
+    env.filters["js"] = js_literal
     env.filters["flatten"] = flatten_array
     env.filters["php_filled"] = php_filled
     env.filters["php_truthy"] = php_truthy
@@ -244,5 +259,5 @@ def report_json2(
     tz: tzinfo | None = None,
 ) -> str:
     """Graph data for the flot charts (``output=json2``)."""
-    prefix = f"<pre>{debug_sql}</pre>" if debug_sql is not None else ""
+    prefix = f"<pre>{escape(debug_sql)}</pre>" if debug_sql is not None else ""
     return prefix + php_json_encode(graph_series(columns, result, group, tz=tz))

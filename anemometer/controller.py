@@ -19,6 +19,7 @@ from datetime import datetime, tzinfo
 from typing import Any
 
 from jinja2 import Environment
+from markupsafe import Markup, escape
 
 from anemometer.config import AppConfig
 from anemometer.db import Connection, connect
@@ -132,7 +133,7 @@ class Anemometer:
 
     def run(self, action: str) -> None:
         if action not in ACTIONS:
-            self.write(f"Invalid action ({action})")
+            self.write(f"Invalid action ({escape(action)})")
             return
         getattr(self, action)()
 
@@ -168,7 +169,7 @@ class Anemometer:
             data["result"] = report.execute()
         except Exception as exc:  # shown inline, like the original
             self._alert(str(exc), "alert-error")
-            self.write(f'<pre class="prettyprint">{data.get("sql") or ""}</pre>')
+            self.write(f'<pre class="prettyprint">{escape(data.get("sql") or "")}</pre>')
         data["columns"] = report.column_names()
         search = report.search_uri()
         data["permalink"] = f"{self.site_url}?action=report&datasource={datasource}&{search}"
@@ -384,7 +385,8 @@ class Anemometer:
         submit = self.params.get("submit")
         if submit not in REVIEW_ACTIONS:
             # The original called an undefined function here and died.
-            self._alert(f"<strong>Error</strong> Invalid form action{submit or ''}", "alert-error")
+            message = Markup("<strong>Error</strong> Invalid form action") + (submit or "")
+            self._alert(message, "alert-error")
             return
 
         fields: dict[str, Any] = {}
@@ -538,8 +540,9 @@ class Anemometer:
         return self.auth_user or self.session.get("current_review_user")
 
     def _alert(self, message: str, level: str = "alert-warning") -> None:
+        """Show a message; plain strings are escaped, Markup is used as is."""
         self._header()
-        self.write(f'<div class="alert {level}">{message}</div>')
+        self.write(f'<div class="alert {level}">{escape(message)}</div>')
 
     def _header(self) -> None:
         if self._header_printed:

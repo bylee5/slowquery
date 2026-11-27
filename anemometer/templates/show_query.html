@@ -95,8 +95,8 @@
 	<script>
 
 // url to retrieve JSON from
-var dataurl = "{{ ajax_request_url }}"
-var TIMEZONE_OFFSET = {{ timezone_offset }} * 1000;
+var dataurl = {{ ajax_request_url|js }}
+var TIMEZONE_OFFSET = {{ timezone_offset|int }} * 1000;
 
 // Setup options for the plot
 var thefreakingoptions = {

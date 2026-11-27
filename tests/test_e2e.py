@@ -18,7 +18,7 @@ import pytest
 from anemometer.config import Datasource, Plugins, load_config
 from anemometer.db import connect
 from anemometer.web import create_app
-from tests.conftest import load_golden, load_schema
+from tests.conftest import load_golden, load_schema, unescape_page
 
 ROOT = Path(__file__).parents[1]
 FIXTURE = ROOT / "tests" / "fixtures" / "e2e_fixture.sql"
@@ -28,6 +28,7 @@ _TIMESTAMP = re.compile(r"\d{4}-\d{2}-\d{2}(?: |\+|%20)\d{2}(?::|%3A)\d{2}(?::|%
 
 
 def _normalize(body: str) -> str:
+    body = unescape_page(body)  # the PHP pages weren't escaped
     body = _TIMESTAMP.sub("<TS>", body)
     body = re.sub(r"\s+", " ", body)
     return re.sub(r">\s+<", "><", body).strip()

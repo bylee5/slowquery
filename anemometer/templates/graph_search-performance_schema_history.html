@@ -81,11 +81,11 @@
 <script language="javascript" type="text/javascript" src="js/flot/jquery.flot.selection.js"></script>
 <script>
 // urls to retrieve data from
-var GRAPH_DATA_URL = "{{ ajax_request_url }}";
-var GRAPH_PERMALINK_URL = "{{ graph_permalink }}";
-var TABLE_BASE_URL = "{{ ajax_table_request_url_base }}"
-var TABLE_URL_TIME_START_PARAM = "{{ table_url_time_start_param }}"
-var TABLE_URL_TIME_END_PARAM = "{{ table_url_time_end_param }}"
+var GRAPH_DATA_URL = {{ ajax_request_url|js }};
+var GRAPH_PERMALINK_URL = {{ graph_permalink|js }};
+var TABLE_BASE_URL = {{ ajax_table_request_url_base|js }}
+var TABLE_URL_TIME_START_PARAM = {{ table_url_time_start_param|js }}
+var TABLE_URL_TIME_END_PARAM = {{ table_url_time_end_param|js }}
 
 // Setup options for the plot
 var FLOT_OPTS = {

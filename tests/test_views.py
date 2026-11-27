@@ -19,7 +19,7 @@ from anemometer.views import (
     report_json2,
     report_printr,
 )
-from tests.conftest import load_golden
+from tests.conftest import load_golden, unescape_page
 
 SEOUL = ZoneInfo("Asia/Seoul")
 SITE_URL = "/anemometer/index.php"
@@ -40,7 +40,12 @@ CALLBACKS = {
 
 
 def _normalize(html: str) -> str:
-    """Whitespace between and around tags differs between PHP and Jinja; nothing else may."""
+    """Whitespace between and around tags differs between PHP and Jinja; nothing else may.
+
+    The PHP views didn't escape anything, so both sides are compared unescaped
+    (escaping itself is tested separately).
+    """
+    html = unescape_page(html)
     html = re.sub(r"\s+", " ", html)
     return re.sub(r">\s+<", "><", html).strip()
 
@@ -158,4 +163,33 @@ def test_php_eq(left, right, expected):
 
 def test_concatenation_uses_php_strings(env):
     template = env.from_string("{{ 'a=' ~ missing ~ '&b=' ~ none_value ~ '&c=' ~ flag }}")
-    assert template.render(none_value=None, flag=True) == "a=&b=&c=1"
+    assert template.render(none_value=None, flag=True) == "a=&amp;b=&amp;c=1"
+
+
+def test_values_are_html_escaped(env):
+    html = env.get_template("report_result.html").render(
+        datasource="ds",
+        columns=["checksum", "sample"],
+        result=[{"checksum": "A1", "sample": "<script>alert('x')</script>"}],
+        sql="SELECT '<b>'",
+        permalink='/p?a=1&b="2"',
+        jsonlink="/j",
+        get_var=lambda name: None,
+        site_url="/index.php",
+    )
+    assert "<script>alert" not in html
+    assert "&lt;script&gt;alert(&#39;x&#39;)&lt;/script&gt;" in html
+    assert "SELECT &#39;&lt;b&gt;&#39;" in html
+    assert 'href="/p?a=1&amp;b=&#34;2&#34;"' in html
+
+
+def test_script_values_are_json_literals(env):
+    html = env.get_template("show_query.html").render(
+        ajax_request_url='/x?a=1&b=</script><script>alert("x")',
+        timezone_offset=32400,
+        row={},
+        get_var=lambda name: None,
+        site_url="/index.php",
+    )
+    assert r'var dataurl = "\/x?a=1\u0026b=\u003c\/script\u003e' in html
+    assert "</script><script>alert" not in html

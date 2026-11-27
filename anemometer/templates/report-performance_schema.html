@@ -1,6 +1,6 @@
 <script>
 	$(function() {
-		dbFields = {{ (table_fields|flatten|php_json) }};
+		dbFields = {{ table_fields|flatten|js }};
 		$("#dimension-ts_min_start").datetimepicker({ dateFormat: 'yy-mm-dd', timeFormat: 'hh:mm:ss' });
 		$("#dimension-ts_min_end").datetimepicker({ dateFormat: 'yy-mm-dd', timeFormat: 'hh:mm:ss' });
 		$("#fact-first_seen").datetimepicker({ dateFormat: 'yy-mm-dd', timeFormat: 'hh:mm:ss' });

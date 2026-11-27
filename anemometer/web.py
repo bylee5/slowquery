@@ -22,6 +22,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from flask import Flask, Response, abort, redirect, request, send_from_directory, session
+from markupsafe import escape
 
 from anemometer.config import AppConfig, load_config
 from anemometer.controller import Anemometer
@@ -91,7 +92,9 @@ def create_app(
             log.exception("error handling action %s", action)
             status = 500
             body = controller.body if controller is not None else ""
-            body += f'<div class="alert alert-error"><strong>Error</strong> {exc}</div>'
+            body += (
+                f'<div class="alert alert-error"><strong>Error</strong> {escape(str(exc))}</div>'
+            )
             return Response(body, status=status, mimetype="text/html")
         finally:
             if controller is not None:

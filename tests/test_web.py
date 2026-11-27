@@ -99,7 +99,7 @@ def test_report_page(client):
     assert '<select name="table_fields[]"' in page
     assert "FROM `global_query_review` AS `fact`" in page
     assert "Showing <b>2</b> results" in page
-    assert 'href="/index.php?action=show_query&datasource=test&checksum=A1">A1</a>' in page
+    assert 'href="/index.php?action=show_query&amp;datasource=test&amp;checksum=A1">A1</a>' in page
     assert '<option value="db2" >db2</option>' in page
     assert page.rstrip().endswith("</html>")
 
@@ -131,13 +131,14 @@ def test_api_json2_and_print_r(client):
 
 def test_api_reports_sql_errors_inline(client):
     page = _text(client.get("/?action=api&datasource=test&table_fields[]=nope&noheader=1"))
-    assert "Unknown column 'nope'" in page
+    assert "Unknown column &#39;nope&#39;" in page
     assert '<pre class="prettyprint">SELECT nope' in page
 
 
 def test_graph_search_page(client):
     page = _text(client.get("/?action=graph_search&datasource=test"))
-    assert 'var GRAPH_DATA_URL = "/?action=api&output=json2&noheader=1&datasource=test&' in page
+    graph_url = r'var GRAPH_DATA_URL = "\/?action=api\u0026output=json2\u0026noheader=1'
+    assert graph_url + r"\u0026datasource=test" in page
     assert "plot_field=Query_time_sum" in page
     assert "TIMEZONE_OFFSET = 32400 * 1000" in page
 
@@ -163,9 +164,8 @@ def test_show_query_unknown_and_invalid(client):
 def test_samples_paging(client):
     page = _text(client.get("/?action=samples&datasource=test&checksum=A1&rpp=1"))
     assert "Displaying samples <strong>1 - 1 </strong>" in page
-    assert "checksum = &#39;y&#39;" not in page  # no escaping, like the original
-    assert "checksum = 'y'" in page
-    assert "rpp=1&start=1" in page  # "Older" link
+    assert "checksum = &#39;y&#39;" in page
+    assert "rpp=1&amp;start=1" in page  # "Older" link
 
 
 def test_quicksearch(client):

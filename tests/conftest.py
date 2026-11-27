@@ -11,6 +11,20 @@ from typing import Any
 import pytest
 
 GOLDEN_DIR = Path(__file__).parent / "golden"
+
+_JS_UNESCAPES = {r"\u003c": "<", r"\u003e": ">", r"\u0026": "&", r"\u0027": "'", r"\/": "/"}
+
+
+def unescape_page(page: str) -> str:
+    """Undo HTML and <script> JSON escaping, to compare with the unescaped PHP output."""
+    import html
+
+    page = html.unescape(page)
+    for escaped, char in _JS_UNESCAPES.items():
+        page = page.replace(escaped, char)
+    return page
+
+
 INSTALL_SQL = Path(__file__).parents[1] / "install.sql"
 
 

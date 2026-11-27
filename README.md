@@ -106,7 +106,6 @@ Many tests compare against output recorded from the original PHP code
 
 Inherited from the PHP version and kept on purpose during the port:
 
-- Templates print values without HTML escaping (XSS).
 - Search form values are interpolated into SQL; the `where`, `group`, `order`,
   `having` and `limit` fields are raw SQL by design. Use a read-only database
   account where possible.

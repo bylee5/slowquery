@@ -3,7 +3,7 @@ from __future__ import annotations
 import pytest
 
 from anemometer.db import connect
-from anemometer.explain import ExplainError, QueryExplainer
+from anemometer.explain import ExplainError, open_explainer
 
 
 def _info(db):
@@ -25,9 +25,7 @@ def explainer_for(target_db):
     opened = []
 
     def make(query, **sample):
-        explainer = QueryExplainer.for_sample(
-            lambda row: _info(target_db), {"sample": query, **sample}
-        )
+        explainer = open_explainer(lambda row: _info(target_db), {"sample": query, **sample})
         opened.append(explainer)
         return explainer
 
@@ -72,7 +70,7 @@ def test_explain_sql_error(explainer_for):
 def test_create_statements(explainer_for):
     explainer = explainer_for("SELECT * FROM t1, t2, missing WHERE 1")
     assert explainer.tables() == ["t1", "t2", "missing"]
-    statements = explainer.create_statements().split("\n\n")
+    statements = explainer.definitions().split("\n\n")
     assert len(statements) == 2
     assert statements[0].startswith("CREATE TABLE `t1`")
     assert "COMMENT='첫 테이블'" in statements[0]
@@ -80,7 +78,7 @@ def test_create_statements(explainer_for):
 
 
 def test_table_status(explainer_for):
-    status = explainer_for("SELECT * FROM t1 JOIN t2 USING (id)").table_status()
+    status = explainer_for("SELECT * FROM t1 JOIN t2 USING (id)").status()
     blocks = status.split("\n\n")
     assert len(blocks) == 2
     first = blocks[0].splitlines()
@@ -101,13 +99,13 @@ def test_table_status(explainer_for):
 )
 def test_missing_connection_details(info, message):
     with pytest.raises(ExplainError, match=message):
-        QueryExplainer.for_sample(lambda row: info, {"sample": "SELECT 1"})
+        open_explainer(lambda row: info, {"sample": "SELECT 1"})
 
 
 def test_connection_error(mysql_server):
     info = {**mysql_server, "password": "wrong", "db": "mysql"}
     with pytest.raises(ExplainError, match=r"^Connection error: Access denied .*\(1045\)$"):
-        QueryExplainer.for_sample(lambda row: info, {"sample": "SELECT 1"})
+        open_explainer(lambda row: info, {"sample": "SELECT 1"})
 
 
 def test_callback_receives_the_row(target_db):
@@ -118,6 +116,22 @@ def test_callback_receives_the_row(target_db):
         return {**_info(target_db), "port": str(target_db["port"])}
 
     row = {"sample": "SELECT 1", "hostname_max": "db1:3306"}
-    with QueryExplainer.for_sample(callback, row) as explainer:
+    with open_explainer(callback, row) as explainer:
         assert explainer.query == "SELECT 1"
     assert seen == [row]
+
+
+def test_unsupported_dbms():
+    with pytest.raises(ExplainError, match="Unsupported dbms oracle"):
+        open_explainer(lambda row: {"dbms": "oracle"}, {"sample": "SELECT 1"})
+
+
+def test_missing_driver(monkeypatch):
+    import anemometer.explain as explain
+
+    def import_module(name):
+        raise ModuleNotFoundError("No module named 'pymongo'", name="pymongo")
+
+    monkeypatch.setattr(explain.importlib, "import_module", import_module)
+    with pytest.raises(ExplainError, match=r"Driver for fakedb is not installed \(pymongo\)"):
+        open_explainer(lambda row: {"dbms": "fakedb"}, {"sample": "x"})

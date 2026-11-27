@@ -21,7 +21,8 @@ from typing import Any, Callable
 
 from anemometer.config import AppConfig, Datasource, ReportSpec
 from anemometer.db import Connection, Row, connect
-from anemometer.explain import QueryExplainer
+from anemometer.explain import SourceExplainer, open_explainer
+from anemometer.source_types import source_type_info
 
 __all__ = ["AnemometerModel", "ModelError", "run_script"]
 
@@ -76,7 +77,7 @@ class AnemometerModel:
         self._connection: Connection | None = None
         self.fact_table: str | None = None
         self.dimension_table: str | None = None
-        self.explainer: QueryExplainer | None = None
+        self.explainer: SourceExplainer | None = None
 
     # -- configuration ---------------------------------------------------
 
@@ -144,25 +145,38 @@ class AnemometerModel:
         return self.config.defaults(kind, self._datasource.source_type)
 
     def report_spec(self, source_type: str | None) -> ReportSpec:
-        """The report definition for a source type (slow_query_log if not given)."""
+        """The report definition for a source type (slow_query_log if not given).
+
+        Source types stored in pt-query-digest's layout (mongodb, mssql, ...)
+        share the slow_query_log definition unless they have their own.
+        """
         name = source_type if source_type is not None else "slow_query_log"
-        try:
+        if name in self.config.reports:
             return self.config.reports[name]
-        except KeyError:
-            raise ModelError(f"No report configured for source type {name!r}") from None
+        if source_type_info(name).digest_layout and "slow_query_log" in self.config.reports:
+            return self.config.reports["slow_query_log"]
+        raise ModelError(f"No report configured for source type {name!r}")
 
     def form_fields(self, source_type: str) -> Mapping[str, Mapping[str, str]]:
         return self.report_spec(source_type).fields
 
     def field_name(self, kind: str) -> str:
         """Column used for a role ("time", "hostname", "checksum", "sample", ...)."""
-        spec = self.config.reports.get(self.source_type)
+        spec = self._spec_or_none(self.source_type)
         if spec is not None and kind in spec.special_field_names:
             return spec.special_field_names[kind]
         return _DEFAULT_FIELD_NAMES.get(kind, kind)
 
+    def _spec_or_none(self, source_type: str) -> ReportSpec | None:
+        if source_type == "default":
+            return self.config.reports.get(source_type)
+        try:
+            return self.report_spec(source_type)
+        except ModelError:
+            return None
+
     def callbacks(self, source_type: str, output: str) -> Mapping[str, Callable] | None:
-        spec = self.config.reports.get(source_type)
+        spec = self._spec_or_none(source_type)
         if spec is None:
             return None
         return spec.callbacks.get(output)
@@ -241,7 +255,7 @@ class AnemometerModel:
         """
         if not isinstance(sample, Mapping) or self.config.plugins.explain is None:
             return
-        self.explainer = QueryExplainer.for_sample(self.config.plugins.explain, sample)
+        self.explainer = open_explainer(self.config.plugins.explain, sample)
 
     def explain_for_sample(self) -> str | None:
         return self.explainer.explain() if self.explainer is not None else None
@@ -265,9 +279,9 @@ class AnemometerModel:
     def create_table(self) -> str | None:
         if not self.config.plugins.show_create or self.explainer is None:
             return None
-        return self.explainer.create_statements()
+        return self.explainer.definitions()
 
     def table_status(self) -> str | None:
         if not self.config.plugins.show_status or self.explainer is None:
             return None
-        return self.explainer.table_status()
+        return self.explainer.status()

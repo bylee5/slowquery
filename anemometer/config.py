@@ -94,6 +94,8 @@ class Plugins:
     query_advisor: str | None = None
     show_create: bool = False
     show_status: bool = False
+    # Show the execution plan on the query page (the original had it disabled).
+    show_explain: bool = False
 
 
 @dataclass(frozen=True)
@@ -108,6 +110,8 @@ class AppConfig:
     review_types: Sequence[str] = ()
     plugins: Plugins = field(default_factory=Plugins)
     time_columns: Sequence[str] = ()
+    # name -> settings for ``anemometer-collect`` (see anemometer.collectors)
+    collectors: Mapping[str, Mapping[str, Any]] = field(default_factory=dict)
 
     def defaults(self, kind: str, source_type: str | None) -> dict[str, Any]:
         """Search form defaults of ``kind`` for a source type, with callables evaluated.

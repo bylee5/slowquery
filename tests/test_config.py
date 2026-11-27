@@ -69,6 +69,7 @@ def test_sample_matches_php_sample(sample):
     plugins = _non_empty(
         {f.name: getattr(sample.plugins, f.name) for f in dataclasses.fields(sample.plugins)}
     )
+    assert plugins.pop("show_explain") is False  # added in the Python version
     assert _describe(plugins) == expected["plugins"]
 
     assert list(sample.reports) == list(expected["reports"])

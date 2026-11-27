@@ -115,6 +115,17 @@ class Connection:
         with self._cursor(sql, params) as cursor:
             return cursor.rowcount
 
+    @contextmanager
+    def transaction(self) -> Iterator[None]:
+        """Run the enclosed statements as one transaction (rolled back on error)."""
+        self._raw.begin()
+        try:
+            yield
+        except BaseException:
+            self._raw.rollback()
+            raise
+        self._raw.commit()
+
     @staticmethod
     def escape_string(value: str) -> str:
         """Escape a value for use inside a quoted SQL string literal."""

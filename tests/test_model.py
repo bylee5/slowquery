@@ -96,8 +96,11 @@ def test_report_defaults(model):
 def test_report_specs_and_callbacks(model):
     assert model.report_spec(None) is model.config.reports["slow_query_log"]
     assert "DIGEST" in model.form_fields("performance_schema")["fact"]
+    # datasources without a source_type use the slow_query_log definition
+    assert model.report_spec("default") is model.config.reports["slow_query_log"]
+    no_reports = AnemometerModel(dataclasses.replace(model.config, reports={}))
     with pytest.raises(ModelError):
-        model.report_spec("default")
+        no_reports.report_spec("mongodb")
     assert set(model.callbacks("slow_query_log", "table")) == {"date", "checksum"}
     assert model.callbacks("slow_query_log", "json") is None
     assert model.callbacks("default", "table") is None
@@ -253,3 +256,14 @@ def test_performance_schema_version_check(mysql_server):
     newer = AnemometerModel(_config(ps=ps), connect=lambda *a, **k: OldServer())
     OldServer.server_version = "10.6.12-MariaDB"
     newer.set_datasource("ps")
+
+
+def test_collector_source_types_share_the_slow_query_log_report(model):
+    spec = model.config.reports["slow_query_log"]
+    for source_type in ("mongodb", "mssql", "postgresql"):
+        assert model.report_spec(source_type) is spec
+    mongo = _datasource("mongo", "mongodb")
+    model = AnemometerModel(_config(mongo=mongo))
+    model.set_datasource("mongo")
+    assert model.field_name("time") == "ts_min"
+    assert set(model.callbacks("mongodb", "table")) == {"date", "checksum"}

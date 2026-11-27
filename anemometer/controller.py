@@ -27,6 +27,7 @@ from anemometer.explain import ExplainError
 from anemometer.model import AnemometerModel
 from anemometer.report import TableReport
 from anemometer.request_vars import RequestVars
+from anemometer.source_types import source_type_info
 from anemometer.views import php_truthy, report_json, report_json2, report_printr
 
 __all__ = ["ACTIONS", "Anemometer", "ControllerError"]
@@ -305,6 +306,10 @@ class Anemometer:
         fingerprint_field = model.field_name("fingerprint")
         source_type = model.source_type
         data["source_type"] = source_type
+        display = source_type_info(source_type)
+        data["code_language"] = display.code_language
+        data["definitions_title"] = display.definitions_title
+        data["status_title"] = display.status_title
 
         row = dict(model.query_by_checksum(checksum) or {})
         for column, callback in (model.callbacks(source_type, "table") or {}).items():
@@ -330,6 +335,8 @@ class Anemometer:
                 model.init_query_explainer(data["sample"])
             except ExplainError as exc:
                 data["explain_plan_error"] = str(exc)
+            if model.config.plugins.show_explain:
+                data["explain_plan"] = model.explain_for_sample()
             data["query_advisor"] = model.query_advisor(sample or "")
             data["create_table"] = model.create_table()
             data["table_status"] = model.table_status()
@@ -339,7 +346,7 @@ class Anemometer:
         data["checksum_field_name"] = checksum_field
         data["timezone_offset"] = self.timezone_offset
         data["tables"] = report.tables
-        if source_type == "slow_query_log":
+        if source_type != "default" and display.digest_layout:
             dimension_table = report.table_for_alias("dimension")
             data["hosts"] = report.distinct_values(dimension_table, hostname_field)
             data[hostname_field] = self.params.get(hostname_field)
@@ -436,7 +443,7 @@ class Anemometer:
 
     def _translate_checksum(self, checksum: Any) -> Any:
         """Validate a checksum (hex since checksums are CHAR(32)); '' and None -> None."""
-        if self._require_model().source_type not in ("slow_query_log", "default"):
+        if not source_type_info(self._require_model().source_type).digest_layout:
             return checksum
         if not isinstance(checksum, str) or checksum == "":
             return None

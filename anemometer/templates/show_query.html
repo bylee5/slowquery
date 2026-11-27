@@ -228,7 +228,7 @@ $(document).ready( function ()  {
 	<div class="row">
 		<div class="span12">
 			<strong>Fingerprint</strong><br>
-			<pre class="prettyprint lang-sql">{{ row['fingerprint'] }}</pre>
+			<pre class="prettyprint lang-{{ code_language|default('sql') }}">{{ row['fingerprint'] }}</pre>
 		</div>
 	</div>
 	<hr>
@@ -258,7 +258,7 @@ $(document).ready( function ()  {
 					</td>
 				</tr>
 				</table>
-				<pre class="prettyprint lang-sql">{{ sample[sample_field_name] }}</pre>
+				<pre class="prettyprint lang-{{ code_language|default('sql') }}">{{ sample[sample_field_name] }}</pre>
 				{% endif %}
 
 		{% if (explain_plan_error is defined and explain_plan_error is not none) %}
@@ -274,7 +274,7 @@ $(document).ready( function ()  {
               </div>
               <div id="collapseZero" class="accordion-body collapse out">
                 <div class="accordion-inner">
-					<pre class="prettyprint lang-sql nowrap">{{ explain_plan }}</pre>
+					<pre class="prettyprint lang-{{ code_language|default('sql') }} nowrap">{{ explain_plan }}</pre>
                 </div>
               </div>
 			  {% endif %}
@@ -313,12 +313,12 @@ $(document).ready( function ()  {
             <div class="accordion-group">
               <div class="accordion-heading">
                 <a class="accordion-toggle" data-toggle="collapse" data-parent="#accordion2" href="#collapseThree">
-                  Create Table Statements
+                  {{ definitions_title|default('Create Table Statements') }}
                 </a>
               </div>
               <div id="collapseThree" class="accordion-body collapse">
                 <div class="accordion-inner">
-                  <pre class="prettyprint lang-sql">{{ create_table }}</pre>
+                  <pre class="prettyprint lang-{{ code_language|default('sql') }}">{{ create_table }}</pre>
                 </div>
               </div>
             </div>
@@ -328,7 +328,7 @@ $(document).ready( function ()  {
 			<div class="accordion-group">
               <div class="accordion-heading">
                 <a class="accordion-toggle" data-toggle="collapse" data-parent="#accordion2" href="#collapseFour">
-                  Table Status
+                  {{ status_title|default('Table Status') }}
                 </a>
               </div>
               <div id="collapseFour" class="accordion-body collapse">

@@ -1,19 +1,21 @@
 Anemometer
 ==========
 
-A web UI for MySQL slow query logs: it shows the query digests that
-[pt-query-digest](https://docs.percona.com/percona-toolkit/pt-query-digest.html)
-stores in MySQL, as searchable tables and graphs, and lets you review queries.
+MySQL 슬로 쿼리 로그를 보는 웹 화면이다.
+[pt-query-digest](https://docs.percona.com/percona-toolkit/pt-query-digest.html)가
+MySQL에 저장한 쿼리 요약(digest)을 검색 가능한 표와 그래프로 보여 주고, 쿼리마다
+리뷰를 남길 수 있다. MongoDB, PostgreSQL, SQL Server의 쿼리 통계도 같은 화면에서
+볼 수 있다.
 
-This is a Python port of [Box Anemometer](https://github.com/box/Anemometer)
-(PHP). How it was ported and verified is described in
-[PORTING_RESULT.md](PORTING_RESULT.md).
+PHP로 된 [Box Anemometer](https://github.com/box/Anemometer)를 Python으로 옮긴
+것이다. 이식 방법과 검증 결과는 [PORTING_RESULT.md](PORTING_RESULT.md)에 있다.
 
-## Screenshots
+## 화면
 
-The report page (Table Search) for each kind of datasource, with a small demo
-workload. Column headings follow the DBMS: MongoDB shows documents instead of
-rows, SQL Server shows logical reads as `Logical_reads_sum`.
+데이터소스 종류별 리포트 화면(Table Search)이다. 작은 예제 부하를 돌려 수집했다.
+표 머리글은 DBMS에 맞춰 바뀐다. MongoDB는 행(row) 대신 문서(document) 수를 보여
+주고(`Docs_examined_sum` 등), SQL Server는 논리 읽기 수를 `Logical_reads_sum`으로
+보여 준다.
 
 | MySQL (pt-query-digest) | MongoDB |
 |---|---|
@@ -21,18 +23,18 @@ rows, SQL Server shows logical reads as `Logical_reads_sum`.
 | **PostgreSQL** | **SQL Server** |
 | [![PostgreSQL](docs/screenshots/postgresql.png)](docs/screenshots/postgresql.png) | [![SQL Server](docs/screenshots/mssql.png)](docs/screenshots/mssql.png) |
 
-## How it fits together
+## 구성
 
 ```
-slow query log --(pt-query-digest)--> MySQL "slow_query_log" DB --> Anemometer
+슬로 쿼리 로그 --(pt-query-digest)--> MySQL "slow_query_log" DB --> Anemometer
 ```
 
-Anemometer only reads (and annotates) the digests; collecting them is done by
-`pt-query-digest`, for example from cron.
+Anemometer는 요약을 읽고 리뷰 내용을 덧붙이기만 한다. 요약을 만드는 일은
+`pt-query-digest`가 하며, 보통 cron으로 주기적으로 돌린다.
 
-## Setup
+## 설치
 
-### 1. Storage database
+### 1. 저장용 데이터베이스
 
 ```sh
 mysql -h db.example.com < install.sql
@@ -40,10 +42,10 @@ mysql -h db.example.com -e "CREATE USER 'anemometer'@'%' IDENTIFIED BY '...';
   GRANT ALL ON slow_query_log.* TO 'anemometer'@'%';"
 ```
 
-Checksums are stored as `CHAR(32)` (Percona Toolkit 3.x). For MySQL 5.6
-`performance_schema` sources see `mysql56-install.sql`.
+체크섬은 `CHAR(32)`로 저장한다(Percona Toolkit 3.x 형식). MySQL 5.6
+`performance_schema`를 소스로 쓰려면 `mysql56-install.sql`을 본다.
 
-### 2. Collect slow query digests
+### 2. 슬로 쿼리 요약 수집
 
 ```sh
 pt-query-digest --user=anemometer --password=... \
@@ -54,102 +56,103 @@ pt-query-digest --user=anemometer --password=... \
   /var/lib/mysql/db.example.com-slow.log
 ```
 
-`scripts/anemometer_collect.sh` wraps this for cron: it turns the slow log on
-for an interval, digests it and turns it off again (see the script's header).
+`scripts/anemometer_collect.sh`는 이 과정을 cron용으로 묶은 스크립트다. 정해진
+시간 동안 슬로 로그를 켰다가 요약하고 다시 끈다(사용법은 스크립트 머리말 참고).
 
-### Other databases: MongoDB, PostgreSQL, SQL Server
+### 다른 DBMS: MongoDB, PostgreSQL, SQL Server
 
-Collectors read a DBMS's own statistics and store them in the same tables, so
-the same reports and reviews work for them (plan and status:
+수집기(collector)가 각 DBMS의 자체 통계를 읽어 같은 테이블 형식으로 저장한다.
+그래서 리포트와 리뷰 기능을 그대로 쓸 수 있다(계획과 진행 상황:
 [MULTI_DB_SUPPORT_PLAN.md](MULTI_DB_SUPPORT_PLAN.md)).
 
-| DBMS | Source of statistics | Server setup | Driver extra |
+| DBMS | 통계 출처 | 서버 설정 | 드라이버 extra |
 |---|---|---|---|
-| MongoDB | database profiler | `db.setProfilingLevel(1, {slowms: 100})` | `mongodb` |
+| MongoDB | 데이터베이스 프로파일러 | `db.setProfilingLevel(1, {slowms: 100})` | `mongodb` |
 | PostgreSQL | `pg_stat_statements` | `shared_preload_libraries = 'pg_stat_statements'`, `CREATE EXTENSION pg_stat_statements` | `postgresql` |
-| SQL Server 2016+ | Query Store | `ALTER DATABASE ... SET QUERY_STORE = ON` | `mssql` |
+| SQL Server 2016 이상 | Query Store | `ALTER DATABASE ... SET QUERY_STORE = ON` | `mssql` |
 
-1. Create the review tables for each source (`install.sql`, e.g. as database
-   `pg_query_log`) and add a datasource whose `source_type` is the DBMS
-   (`mongodb`, `postgresql`, `mssql`).
-2. Install the driver (`pip install -e ".[postgresql]"` etc.), add a
-   `COLLECTORS` entry (see `conf/config.sample.py` and the docstring of
-   `anemometer/collectors/<dbms>.py`) and run `anemometer-collect`
-   periodically, e.g. every minute from cron.
-3. For execution plans, table/collection definitions and statistics on the
-   query page, let `PLUGINS["explain"]` return the connection details with a
-   `"dbms"` key and set `PLUGINS["show_explain"] = True`. Plans are never
-   executed: MongoDB uses `queryPlanner`, PostgreSQL 16+ `EXPLAIN
-   (GENERIC_PLAN)`, SQL Server the plan stored in Query Store.
+1. 소스마다 리뷰 테이블을 만들고(`install.sql`, 예: `pg_query_log` 데이터베이스),
+   `source_type`을 DBMS 이름(`mongodb`, `postgresql`, `mssql`)으로 지정한
+   데이터소스를 추가한다.
+2. 드라이버를 설치하고(`pip install -e ".[postgresql]"` 등) `COLLECTORS` 항목을
+   추가한 뒤(`conf/config.sample.py`와 `anemometer/collectors/<dbms>.py`의
+   설명 참고) `anemometer-collect`를 주기적으로 실행한다. 예를 들어 cron으로 1분마다
+   돌린다.
+3. 쿼리 상세 화면에 실행계획, 테이블·컬렉션 정의, 통계를 보여 주려면
+   `PLUGINS["explain"]`이 `"dbms"` 키를 포함한 접속 정보를 돌려주게 하고
+   `PLUGINS["show_explain"] = True`로 설정한다. 쿼리를 실제로 실행하지는 않는다.
+   MongoDB는 `queryPlanner`, PostgreSQL 16 이상은 `EXPLAIN (GENERIC_PLAN)`,
+   SQL Server는 Query Store에 저장된 계획을 쓴다.
 
-### 3. Run the web application
+### 3. 웹 애플리케이션 실행
 
 ```sh
 python -m venv .venv
 .venv/bin/pip install -e .                 # Windows: .venv\Scripts\pip
-cp conf/config.sample.py conf/config.py    # then edit it
-export ANEMOMETER_SECRET_KEY=...           # signs the session cookie
+cp conf/config.sample.py conf/config.py    # 복사한 뒤 수정
+export ANEMOMETER_SECRET_KEY=...           # 세션 쿠키 서명 키
 .venv/bin/flask --app "anemometer.web:create_app()" run
 ```
 
-In production use a WSGI server, e.g. `gunicorn "anemometer.web:create_app()"`
-(Linux) or `waitress-serve --call anemometer.web:create_app` (Windows).
+운영 환경에서는 WSGI 서버를 쓴다. 예: `gunicorn "anemometer.web:create_app()"`
+(Linux), `waitress-serve --call anemometer.web:create_app` (Windows).
 
-Settings (environment variables):
+환경 변수:
 
-| Variable | Meaning |
+| 변수 | 의미 |
 |---|---|
-| `ANEMOMETER_CONFIG` | configuration file (default `conf/config.py`) |
-| `ANEMOMETER_SECRET_KEY` | session signing key |
-| `ANEMOMETER_TIMEZONE` | time zone for graphs (default: server local time) |
-| `ANEMOMETER_STATIC_DIR` | directory with `js/`, `css/`, `img/` (default: this repository) |
+| `ANEMOMETER_CONFIG` | 설정 파일 (기본값 `conf/config.py`) |
+| `ANEMOMETER_SECRET_KEY` | 세션 서명 키 |
+| `ANEMOMETER_TIMEZONE` | 그래프에 쓰는 시간대 (기본값: 서버 현지 시간) |
+| `ANEMOMETER_STATIC_DIR` | `js/`, `css/`, `img/`가 있는 디렉터리 (기본값: 이 저장소) |
 
-URLs look like `/index.php?action=report&datasource=...`, the same as the PHP
-version, so existing bookmarks keep working.
+URL은 PHP 버전과 같은 `/index.php?action=report&datasource=...` 형식이라 기존
+북마크를 그대로 쓸 수 있다.
 
-## Development
+## 개발
 
 ```sh
 .venv/bin/pip install -e ".[dev]"
-.venv/bin/pytest                           # MySQL tests are skipped
-tools/test_mysql.sh start                  # throwaway MySQL 5.7 in Docker
+.venv/bin/pytest                           # MySQL 테스트는 건너뜀
+tools/test_mysql.sh start                  # Docker로 임시 MySQL 5.7 실행
 export ANEMOMETER_TEST_MYSQL=root:test@127.0.0.1:33306
-.venv/bin/pytest                           # everything
-tools/test_mysql.sh stop                   # removes the container and its data
-tools/test_mongodb.sh start                # MongoDB tests: ANEMOMETER_TEST_MONGODB
-tools/test_postgres.sh start               # PostgreSQL tests: ANEMOMETER_TEST_POSTGRES
-tools/test_mssql.sh start                  # SQL Server tests: ANEMOMETER_TEST_MSSQL
+.venv/bin/pytest                           # 전체 테스트
+tools/test_mysql.sh stop                   # 컨테이너와 데이터 삭제
+tools/test_mongodb.sh start                # MongoDB 테스트: ANEMOMETER_TEST_MONGODB
+tools/test_postgres.sh start               # PostgreSQL 테스트: ANEMOMETER_TEST_POSTGRES
+tools/test_mssql.sh start                  # SQL Server 테스트: ANEMOMETER_TEST_MSSQL
 ```
 
-`tools/load_demo_data.py` fills the test server with a week of made-up digests
-for trying the UI (point `conf/config.py` at port 33306).
+`tools/load_demo_data.py`는 화면을 직접 써 볼 수 있도록 테스트 서버에 일주일 치
+가짜 요약 데이터를 넣는다(`conf/config.py`가 33306 포트를 보게 설정).
 
-Many tests compare against output recorded from the original PHP code
-(`tests/golden/*.json`), including whole pages of the PHP application
-(`tests/test_e2e.py`).
+많은 테스트가 PHP 원본에서 기록한 출력(`tests/golden/*.json`)과 결과를 비교한다.
+PHP 애플리케이션의 페이지 전체를 비교하는 테스트도 있다(`tests/test_e2e.py`).
 
-### Layout
+### 디렉터리 구조
 
-| Path | Contents |
+| 경로 | 내용 |
 |---|---|
-| `anemometer/web.py` | Flask app, routing (`?action=`) |
-| `anemometer/controller.py` | the actions: report, graph search, query details, review |
-| `anemometer/report.py` | builds the aggregate SQL from search form values |
-| `anemometer/model.py` | datasource settings, review table access, plugins |
-| `anemometer/explain.py` | EXPLAIN / SHOW CREATE TABLE on the query's own server |
-| `anemometer/views.py`, `anemometer/templates/` | page rendering |
-| `anemometer/config.py`, `conf/config.sample.py` | configuration |
-| `anemometer/db.py`, `anemometer/request_vars.py`, `anemometer/sql/`, `anemometer/util/` | helpers |
-| `js/`, `css/`, `img/` | front-end assets (unchanged from the PHP version) |
+| `anemometer/web.py` | Flask 앱, 라우팅(`?action=`) |
+| `anemometer/controller.py` | 각 동작: 리포트, 그래프 검색, 쿼리 상세, 리뷰 |
+| `anemometer/report.py` | 검색 폼 값으로 집계 SQL 생성 |
+| `anemometer/model.py` | 데이터소스 설정, 리뷰 테이블 접근, 플러그인 |
+| `anemometer/explain.py`, `anemometer/sources/` | 쿼리가 실행된 서버에서 실행계획·테이블 정의·통계 조회 (DBMS별 어댑터) |
+| `anemometer/collectors/` | MongoDB·PostgreSQL·SQL Server 통계 수집기와 `anemometer-collect` 명령 |
+| `anemometer/source_types.py` | 소스 유형별 차이 (표 머리글, 코드 강조 언어 등) |
+| `anemometer/views.py`, `anemometer/templates/` | 화면 렌더링 |
+| `anemometer/config.py`, `conf/config.sample.py` | 설정 |
+| `anemometer/db.py`, `anemometer/request_vars.py`, `anemometer/sql/`, `anemometer/util/` | 보조 모듈 |
+| `anemometer/mongo.py`, `anemometer/postgres.py`, `anemometer/mssql.py` | DBMS별 접속·공통 함수 |
+| `js/`, `css/`, `img/` | 프런트엔드 파일 (PHP 버전 그대로) |
 
-## Known issues
+## 알려진 문제
 
-Inherited from the PHP version and kept on purpose during the port:
+PHP 버전에서 물려받았고 이식하면서 일부러 그대로 둔 것:
 
-- Search form values are interpolated into SQL; the `where`, `group`, `order`,
-  `having` and `limit` fields are raw SQL by design. Use a read-only database
-  account where possible.
+- 검색 폼 값이 SQL에 그대로 들어간다. `where`, `group`, `order`, `having`,
+  `limit` 입력칸은 원래 SQL을 직접 쓰는 용도다. 가능하면 읽기 전용 DB 계정을 쓴다.
 
-## License
+## 라이선스
 
-Apache 2.0, see [LICENSE](LICENSE).
+Apache 2.0. [LICENSE](LICENSE) 참고.

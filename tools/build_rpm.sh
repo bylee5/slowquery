@@ -5,7 +5,6 @@
 #
 # Packages the committed HEAD (git archive), not uncommitted changes.
 set -euo pipefail
-export MSYS_NO_PATHCONV=1  # Git Bash on Windows: keep container paths as they are
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
 host_root="$(cd "$root" && (pwd -W 2>/dev/null || pwd))"  # Docker on Windows wants D:/...
@@ -15,6 +14,7 @@ version="$(sed -n 's/^version = "\(.*\)"/\1/p' "$root/pyproject.toml")"
 mkdir -p "$root/dist"
 git -C "$root" archive --format=tar.gz --prefix="slowquery-$version/" \
     -o "$root/dist/slowquery-$version.tar.gz" HEAD
-docker run --rm -v "$host_root/dist:/dist" "$image" bash -c \
+# MSYS_NO_PATHCONV: Git Bash on Windows would rewrite the container paths
+MSYS_NO_PATHCONV=1 docker run --rm -v "$host_root/dist:/dist" "$image" bash -c \
     "tar -xzf /dist/slowquery-$version.tar.gz -O slowquery-$version/packaging/rpm/build-in-container.sh | bash -s $version"
 ls -l "$root"/dist/slowquery-"$version"-*.rpm

@@ -9,6 +9,18 @@ This is a Python port of [Box Anemometer](https://github.com/box/Anemometer)
 (PHP). How it was ported and verified is described in
 [PORTING_RESULT.md](PORTING_RESULT.md).
 
+## Screenshots
+
+The report page (Table Search) for each kind of datasource, with a small demo
+workload. Column headings follow the DBMS: MongoDB shows documents instead of
+rows, SQL Server shows logical reads as `Logical_reads_sum`.
+
+| MySQL (pt-query-digest) | MongoDB |
+|---|---|
+| [![MySQL](docs/screenshots/mysql.png)](docs/screenshots/mysql.png) | [![MongoDB](docs/screenshots/mongodb.png)](docs/screenshots/mongodb.png) |
+| **PostgreSQL** | **SQL Server** |
+| [![PostgreSQL](docs/screenshots/postgresql.png)](docs/screenshots/postgresql.png) | [![SQL Server](docs/screenshots/mssql.png)](docs/screenshots/mssql.png) |
+
 ## How it fits together
 
 ```

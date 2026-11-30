@@ -16,5 +16,5 @@ git -C "$root" archive --format=tar.gz --prefix="slowquery-$version/" \
     -o "$root/dist/slowquery-$version.tar.gz" HEAD
 # MSYS_NO_PATHCONV: Git Bash on Windows would rewrite the container paths
 MSYS_NO_PATHCONV=1 docker run --rm -v "$host_root/dist:/dist" "$image" bash -c \
-    "tar -xzf /dist/slowquery-$version.tar.gz -O slowquery-$version/packaging/rpm/build-in-container.sh | bash -s $version"
+    "dnf -y -q install tar gzip >/dev/null && tar -xzf /dist/slowquery-$version.tar.gz -O slowquery-$version/packaging/rpm/build-in-container.sh | bash -s $version"
 ls -l "$root"/dist/slowquery-"$version"-*.rpm

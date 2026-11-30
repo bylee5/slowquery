@@ -24,12 +24,16 @@ __all__ = ["MSSQLExplainer"]
 
 REQUIRED_FIELDS = ("host", "user", "password")
 
+# Samples are stored without the "(@p1 int, ...)" declaration Query Store keeps
+# in front of parameterized statements: find candidates by the end of the text
+# and compare them exactly in Python.
 PLAN = """
-SELECT TOP 1 p.query_plan
+SELECT TOP 20 qt.query_sql_text, p.query_plan
 FROM sys.query_store_plan p
 JOIN sys.query_store_query q ON q.query_id = p.query_id
 JOIN sys.query_store_query_text qt ON qt.query_text_id = q.query_text_id
 WHERE qt.query_sql_text = %s
+   OR (qt.query_sql_text LIKE '(@%%' AND RIGHT(qt.query_sql_text, LEN(%s + 'x') - 1) = %s)
 ORDER BY p.last_execution_time DESC
 """
 COLUMNS = """
@@ -57,17 +61,6 @@ SELECT SUM(CASE WHEN index_id IN (0, 1) THEN row_count ELSE 0 END) AS row_count,
 FROM sys.dm_db_partition_stats
 WHERE object_id = OBJECT_ID(%s)
 """
-
-
-def _statement(text: str) -> str:
-    """Query Store text of a parameterized statement starts with "(@p1 int, ...)"."""
-    if text.startswith("(@"):
-        depth = 0
-        for position, char in enumerate(text):
-            depth += {"(": 1, ")": -1}.get(char, 0)
-            if depth == 0:
-                return text[position + 1 :]
-    return text
 
 
 def _split_name(name: str) -> tuple[str, str]:
@@ -112,17 +105,25 @@ class MSSQLExplainer(SourceExplainer):
 
     def tables(self) -> list[tuple[str, str]]:
         """(schema, table) pairs referenced by the statement (best effort)."""
-        names = dict.fromkeys(_split_name(name) for name in parse_tables(_statement(self.query)))
+        names = dict.fromkeys(
+            _split_name(name) for name in parse_tables(mssql.strip_parameters(self.query))
+        )
         return list(names)
 
     def explain(self) -> str:
         try:
-            rows = mssql.fetch_all(self._connection, PLAN, [self.query])
+            rows = mssql.fetch_all(self._connection, PLAN, [self.query] * 3)
         except pymssql.Error as exc:
             return f"{exc}\n"
-        if not rows or not rows[0]["query_plan"]:
+        statement = mssql.strip_parameters(self.query)
+        plans = [
+            row["query_plan"]
+            for row in rows
+            if row["query_plan"] and mssql.strip_parameters(row["query_sql_text"]) == statement
+        ]
+        if not plans:
             return "no plan in Query Store for this statement\n"
-        return mssql.render_showplan(rows[0]["query_plan"])
+        return mssql.render_showplan(plans[0])
 
     def definitions(self) -> str:
         blocks = []

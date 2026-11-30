@@ -90,7 +90,8 @@ def result_from_runtime_stats(
     reviews: dict[str, ReviewRow] = {}
     for (query_hash, start, end), group in groups.items():
         count = sum(r["count_executions"] for r in group)
-        text = group[0]["query_sql_text"]
+        # without the "(@p1 int, ...)" declaration Query Store keeps in front
+        text = mssql.strip_parameters(group[0]["query_sql_text"])
         digest = checksum(database, query_hash)
         ts_min, ts_max = to_storage_time(_utc(start), tz), to_storage_time(_utc(end), tz)
         result.history.append(

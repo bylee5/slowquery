@@ -15,7 +15,7 @@ from anemometer.collectors.cli import run_collector  # noqa: E402
 from anemometer.collectors.mssql import checksum, result_from_runtime_stats  # noqa: E402
 from anemometer.config import Datasource, Plugins, load_config  # noqa: E402
 from anemometer.db import connect  # noqa: E402
-from anemometer.sources.mssql import _split_name, _statement  # noqa: E402
+from anemometer.sources.mssql import _split_name  # noqa: E402
 from anemometer.web import create_app  # noqa: E402
 from tests.conftest import load_schema  # noqa: E402
 
@@ -66,10 +66,11 @@ def test_result_from_runtime_stats():
     assert first["Query_time_max"] == pytest.approx(0.02)
     assert first["Rows_sent_sum"] == pytest.approx(45)
     assert first["Rows_examined_sum"] == pytest.approx(600)
-    assert (first["hostname_max"], first["db_max"], first["sample"]) == ("sql1", "app", TEXT)
+    statement = mssql.strip_parameters(TEXT)  # without "(@s nvarchar(20))"
+    assert (first["hostname_max"], first["db_max"], first["sample"]) == ("sql1", "app", statement)
 
     (review,) = result.reviews
-    assert review.fingerprint == TEXT
+    assert review.fingerprint == review.sample == statement
     assert review.first_seen == datetime(2024, 3, 31, 10, 0)
     assert review.last_seen == datetime(2024, 3, 31, 11, 30)
 
@@ -80,9 +81,15 @@ def test_checksum_depends_on_database():
 
 
 def test_statement_and_names():
-    assert _statement(TEXT) == "SELECT * FROM dbo.orders WHERE status = @s ORDER BY amount DESC"
-    assert _statement("(@a int,@b nvarchar(10))UPDATE t SET x = (1)") == "UPDATE t SET x = (1)"
-    assert _statement("SELECT 1") == "SELECT 1"
+    assert (
+        mssql.strip_parameters(TEXT)
+        == "SELECT * FROM dbo.orders WHERE status = @s ORDER BY amount DESC"
+    )
+    assert (
+        mssql.strip_parameters("(@a int,@b nvarchar(10))UPDATE t SET x = (1)")
+        == "UPDATE t SET x = (1)"
+    )
+    assert mssql.strip_parameters("SELECT 1") == "SELECT 1"
     assert _split_name("[dbo].[orders]") == ("dbo", "orders")
     assert _split_name("orders") == ("dbo", "orders")
 

@@ -8,7 +8,7 @@ from typing import Any
 
 import pymssql
 
-__all__ = ["MARKER", "connect", "fetch_all", "quote_name", "render_showplan"]
+__all__ = ["MARKER", "connect", "fetch_all", "quote_name", "render_showplan", "strip_parameters"]
 
 # Prepended to Anemometer's own statements so the collector can skip them.
 MARKER = "/* anemometer */"
@@ -43,6 +43,17 @@ def fetch_all(
 def quote_name(name: str) -> str:
     """``[name]`` with ``]`` escaped, for database/table names in SQL text."""
     return "[" + name.replace("]", "]]") + "]"
+
+
+def strip_parameters(text: str) -> str:
+    """The statement without the "(@p1 int, ...)" declaration Query Store keeps in front."""
+    if text.startswith("(@"):
+        depth = 0
+        for position, char in enumerate(text):
+            depth += {"(": 1, ")": -1}.get(char, 0)
+            if depth == 0:
+                return text[position + 1 :]
+    return text
 
 
 def _child_operators(element: ET.Element) -> Iterator[ET.Element]:

@@ -206,6 +206,7 @@ SQL이 아니어서 정규화·표시를 따로 만들어야 하므로 마지막
 - MongoDB 쓰기 작업의 영향 문서 수는 `Rows_affected` 컬럼에 저장한다.
 - MSSQL 드라이버는 pyodbc 대신 pymssql을 쓴다. 운영체제에 ODBC 드라이버를 따로 설치하지 않아도 되기 때문이다.
 - MSSQL·PostgreSQL 체크섬은 DB 이름과 `query_hash`/`queryid`로 만든다. 같은 문장이 여러 DB에 있으면 저장 키가 겹치기 때문이다.
+- MSSQL `fingerprint`·`sample`은 Query Store 문장 앞의 매개변수 선언(`(@p1 int, ...)`)을 뗀 문장으로 저장한다. 목록의 snippet이 선언부터 보이지 않게 하기 위해서다. 실행계획은 선언을 떼어 낸 문장이 같은 Query Store 문장을 찾아 보여 준다.
 - PostgreSQL의 최대·최소 실행 시간은 리셋 이후 누적값이라 구간 값으로 쓸 수 없어 저장하지 않는다. 첫 수집은 기준 스냅숏만 남긴다.
 - Anemometer가 대상 서버에 실행하는 쿼리에는 `/* anemometer */` 표시를 달고, 수집할 때 제외한다.
 - 원본 포크에서 꺼져 있던 쿼리 상세 화면의 실행계획 표시는 `PLUGINS["show_explain"]`으로 켤 수 있게 했다(기본 꺼짐).

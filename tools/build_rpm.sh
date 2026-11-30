@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
-# Build the RPM (Rocky Linux / RHEL 9 family, x86_64) in Docker.
+# Build the RPM (Amazon Linux 2023, x86_64) in Docker.
 #
-#   tools/build_rpm.sh        # -> dist/slowquery-<version>-1.el9.x86_64.rpm
+#   tools/build_rpm.sh        # -> dist/slowquery-<version>-1.amzn2023.x86_64.rpm
 #
 # Packages the committed HEAD (git archive), not uncommitted changes.
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
 host_root="$(cd "$root" && (pwd -W 2>/dev/null || pwd))"  # Docker on Windows wants D:/...
-image="${RPM_BUILD_IMAGE:-rockylinux/rockylinux:9}"
+image="${RPM_BUILD_IMAGE:-amazonlinux:2023}"
 version="$(sed -n 's/^version = "\(.*\)"/\1/p' "$root/pyproject.toml")"
 
 mkdir -p "$root/dist"

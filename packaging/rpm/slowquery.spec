@@ -1,5 +1,5 @@
 # SlowQuery with its own Python virtualenv under /opt/slowquery.
-# Built by tools/build_rpm.sh inside a disposable Rocky Linux 9 container:
+# Built by tools/build_rpm.sh inside a disposable Amazon Linux 2023 container:
 # %build creates the virtualenv at its final path, so nothing needs relocating.
 
 %global debug_package %{nil}

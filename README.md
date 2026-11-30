@@ -34,6 +34,34 @@ SlowQuery는 요약을 읽고 리뷰 내용을 덧붙이기만 한다. 요약을
 
 ## 설치
 
+[릴리스](https://github.com/bylee5/slowquery/releases)에서 설치 패키지를 받을 수 있다.
+패키지로 설치해도 저장용 데이터베이스(아래 1번)와 슬로 쿼리 수집(2번)은 따로 준비한다.
+
+| 패키지 | 대상 | 설치 위치와 실행 |
+|---|---|---|
+| `slowquery-<버전>-1.amzn2023.x86_64.rpm` | Amazon Linux 2023 (x86_64) | 아래 "RPM" 참고 |
+| `slowquery-<버전>-x64.msi` | Windows 10/11, Windows Server (x64) | 아래 "MSI" 참고 |
+
+**RPM** (`sudo dnf install ./slowquery-*.rpm`)
+
+- 앱과 전용 Python 가상환경(DB 드라이버, gunicorn 포함)이 `/opt/slowquery`에 설치된다.
+- 설정은 `/etc/slowquery/config.py`, 실행 옵션(주소, 시간대 등)은 `/etc/sysconfig/slowquery`에서 바꾼다.
+- 웹: `sudo systemctl enable --now slowquery` (기본 `127.0.0.1:8080`)
+- MongoDB·PostgreSQL·SQL Server 수집기: `sudo systemctl enable --now slowquery-collect.timer` (1분마다)
+
+**MSI**
+
+- Python이 함께 들어 있어 따로 설치할 필요가 없다. `C:\Program Files\SlowQuery`에 설치되고
+  `bin` 폴더가 PATH에 추가된다.
+- `C:\Program Files\SlowQuery\conf\config.sample.py`를 `%ProgramData%\SlowQuery\config.py`로
+  복사해 고친다.
+- 웹: `slowquery-web` (기본 `127.0.0.1:8080`, 환경 변수 `SLOWQUERY_LISTEN`으로 변경)
+- 수집기: `slowquery-collect` 를 작업 스케줄러에 등록해 주기적으로 실행한다.
+- 서명하지 않은 설치 파일이라 Windows SmartScreen 경고가 나올 수 있다.
+
+패키지를 직접 만들려면 `tools/build_rpm.sh`(Docker 필요), `tools/build_msi.ps1`(Python 3.13 필요)을
+실행한다. 결과물은 `dist/`에 생긴다.
+
 ### 1. 저장용 데이터베이스
 
 ```sh

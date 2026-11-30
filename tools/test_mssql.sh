@@ -4,6 +4,8 @@
 #   tools/test_mssql.sh start   # prints the ANEMOMETER_TEST_MSSQL value to export
 #   tools/test_mssql.sh stop    # removes the container and its data
 set -euo pipefail
+# Git Bash on Windows would rewrite /opt/... below into a Windows path.
+export MSYS_NO_PATHCONV=1
 
 name="${TEST_MSSQL_CONTAINER:-anemometer-test-mssql}"
 image="${TEST_MSSQL_IMAGE:-mcr.microsoft.com/mssql/server:2022-latest}"

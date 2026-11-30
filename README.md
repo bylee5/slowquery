@@ -55,7 +55,7 @@ the same reports and reviews work for them (plan and status:
 |---|---|---|---|
 | MongoDB | database profiler | `db.setProfilingLevel(1, {slowms: 100})` | `mongodb` |
 | PostgreSQL | `pg_stat_statements` | `shared_preload_libraries = 'pg_stat_statements'`, `CREATE EXTENSION pg_stat_statements` | `postgresql` |
-| SQL Server 2016+ | Query Store | `ALTER DATABASE ... SET QUERY_STORE = ON` | `mssql` (not yet tested against a real server) |
+| SQL Server 2016+ | Query Store | `ALTER DATABASE ... SET QUERY_STORE = ON` | `mssql` |
 
 1. Create the review tables for each source (`install.sql`, e.g. as database
    `pg_query_log`) and add a datasource whose `source_type` is the DBMS

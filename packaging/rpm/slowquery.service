@@ -1,0 +1,14 @@
+[Unit]
+Description=SlowQuery web UI
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=slowquery
+Group=slowquery
+EnvironmentFile=/etc/sysconfig/slowquery
+ExecStart=/opt/slowquery/venv/bin/gunicorn --bind ${SLOWQUERY_BIND} --workers ${SLOWQUERY_WORKERS} "slowquery.web:create_app()"
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,11 @@
+[Unit]
+Description=SlowQuery collectors (MongoDB, PostgreSQL, SQL Server statistics)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=slowquery
+Group=slowquery
+EnvironmentFile=/etc/sysconfig/slowquery
+ExecStart=/opt/slowquery/venv/bin/slowquery-collect

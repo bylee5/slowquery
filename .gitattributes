@@ -1,2 +1,6 @@
 # Golden files are compared byte-for-byte against the original PHP output.
 tests/golden/*.json text eol=lf
+
+# Used on Linux (also from git archive on Windows): keep LF.
+*.sh text eol=lf
+packaging/rpm/* text eol=lf

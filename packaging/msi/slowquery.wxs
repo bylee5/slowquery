@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  SlowQuery for Windows x64 (WiX Toolset 3). Built by tools/build_msi.ps1, which
+  harvests the staged files (embeddable Python, libraries, static files,
+  launchers) into the StageFiles component group.
+-->
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Product Id="*" Name="SlowQuery" Language="1033" Version="$(var.Version)"
+           Manufacturer="SlowQuery" UpgradeCode="57CF595A-FEA0-4B9C-B892-8CCEFC34EC81">
+    <Package InstallerVersion="500" Compressed="yes" InstallScope="perMachine" Platform="x64"
+             Description="SlowQuery $(var.Version)" />
+    <MajorUpgrade DowngradeErrorMessage="A newer version of SlowQuery is already installed." />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/bylee5/slowquery" />
+
+    <Directory Id="TARGETDIR" Name="SourceDir">
+      <Directory Id="ProgramFiles64Folder">
+        <Directory Id="INSTALLDIR" Name="SlowQuery" />
+      </Directory>
+      <Directory Id="CommonAppDataFolder">
+        <Directory Id="DATADIR" Name="SlowQuery" />
+      </Directory>
+    </Directory>
+
+    <DirectoryRef Id="INSTALLDIR">
+      <!-- bin\ on the system PATH, for slowquery-web and slowquery-collect -->
+      <Component Id="PathEntry" Guid="1E0B5E43-7C36-4C1D-9A0B-2B7D9C4E3F11" Win64="yes">
+        <RegistryValue Root="HKLM" Key="Software\SlowQuery" Name="InstallDir" Type="string"
+                       Value="[INSTALLDIR]" KeyPath="yes" />
+        <Environment Id="PathBin" Name="PATH" Value="[INSTALLDIR]bin" Permanent="no" Part="last"
+                     Action="set" System="yes" />
+      </Component>
+    </DirectoryRef>
+
+    <DirectoryRef Id="DATADIR">
+      <!-- %ProgramData%\SlowQuery: where config.py goes (kept on uninstall) -->
+      <Component Id="DataDir" Guid="6A2C1F7E-3B4D-4E8A-9C5F-0D1E2F3A4B5C" Win64="yes"
+                 Permanent="yes">
+        <CreateFolder />
+        <RegistryValue Root="HKLM" Key="Software\SlowQuery" Name="DataDir" Type="string"
+                       Value="[DATADIR]" KeyPath="yes" />
+      </Component>
+    </DirectoryRef>
+
+    <Feature Id="Main" Title="SlowQuery" Level="1">
+      <ComponentGroupRef Id="StageFiles" />
+      <ComponentRef Id="PathEntry" />
+      <ComponentRef Id="DataDir" />
+    </Feature>
+  </Product>
+</Wix>

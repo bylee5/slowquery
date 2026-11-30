@@ -1,0 +1,10 @@
+# Settings for slowquery.service and slowquery-collect.service.
+SLOWQUERY_CONFIG=/etc/slowquery/config.py
+SLOWQUERY_STATIC_DIR=/opt/slowquery/static
+# Generated when the package is installed if left empty.
+SLOWQUERY_SECRET_KEY=
+# Address gunicorn listens on, e.g. 0.0.0.0:8080 to allow other hosts.
+SLOWQUERY_BIND=127.0.0.1:8080
+SLOWQUERY_WORKERS=2
+# Time zone for graphs (default: the server's).
+#SLOWQUERY_TIMEZONE=Asia/Seoul

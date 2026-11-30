@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from anemometer.config import AppConfig, ConfigError, load_config, relative_time
+from slowquery.config import AppConfig, ConfigError, load_config, relative_time
 from tests.conftest import load_golden
 
 SAMPLE = Path(__file__).parents[1] / "conf" / "config.sample.py"

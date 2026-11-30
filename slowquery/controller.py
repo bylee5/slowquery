@@ -1,4 +1,4 @@
-"""Request handling: one :class:`Anemometer` instance per request.
+"""Request handling: one :class:`SlowQuery` instance per request.
 
 Each public action (``index``, ``report``, ``api``, ...) corresponds to an
 ``?action=`` value. Actions write HTML into an output buffer, in order, the way
@@ -21,16 +21,16 @@ from typing import Any
 from jinja2 import Environment
 from markupsafe import Markup, escape
 
-from anemometer.config import AppConfig
-from anemometer.db import Connection, connect
-from anemometer.explain import ExplainError
-from anemometer.model import AnemometerModel
-from anemometer.report import TableReport
-from anemometer.request_vars import RequestVars
-from anemometer.source_types import source_type_info
-from anemometer.views import php_truthy, report_json, report_json2, report_printr
+from slowquery.config import AppConfig
+from slowquery.db import Connection, connect
+from slowquery.explain import ExplainError
+from slowquery.model import SlowQueryModel
+from slowquery.report import TableReport
+from slowquery.request_vars import RequestVars
+from slowquery.source_types import source_type_info
+from slowquery.views import php_truthy, report_json, report_json2, report_printr
 
-__all__ = ["ACTIONS", "Anemometer", "ControllerError"]
+__all__ = ["ACTIONS", "SlowQuery", "ControllerError"]
 
 ACTIONS = (
     "index",
@@ -70,7 +70,7 @@ def _is_unset(value: Any) -> bool:
     return value is None or value == "" or value == [] or value == {}
 
 
-class Anemometer:
+class SlowQuery:
     def __init__(
         self,
         config: AppConfig | None,
@@ -94,14 +94,14 @@ class Anemometer:
         self.redirect_to: str | None = None
         self._output: list[str] = []
         self._header_printed = False
-        self.model: AnemometerModel | None = None
+        self.model: SlowQueryModel | None = None
         self.table_report: TableReport | None = None
         if config is None:
             return
 
         offset = (now().replace(tzinfo=tz) if tz else now().astimezone()).utcoffset()
         self.timezone_offset = int(offset.total_seconds()) if offset else 0
-        self.model = AnemometerModel(config, connect=connect)
+        self.model = SlowQueryModel(config, connect=connect)
         self.time_columns: Sequence[str] = list(config.time_columns)
 
         datasource = self.params.get("datasource")
@@ -416,7 +416,7 @@ class Anemometer:
 
     # -- helpers -------------------------------------------------------------
 
-    def _require_model(self) -> AnemometerModel:
+    def _require_model(self) -> SlowQueryModel:
         if self.model is None:
             raise ControllerError("No configuration loaded")
         return self.model

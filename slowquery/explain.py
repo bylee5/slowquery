@@ -4,7 +4,7 @@ The review tables only store the query text, so a site-specific callback
 (``PLUGINS["explain"]`` in the configuration) maps a history row -- the sample
 plus columns such as ``hostname_max`` -- to connection details for that
 server. The ``"dbms"`` key of those details picks the implementation
-(``mysql`` if absent); implementations live in :mod:`anemometer.sources` and
+(``mysql`` if absent); implementations live in :mod:`slowquery.sources` and
 are imported on first use, so their drivers are only needed when used.
 
 An explainer is bound to one query and keeps its own connection. Nothing is
@@ -77,9 +77,9 @@ def register(cls: type[SourceExplainer]) -> type[SourceExplainer]:
 def explainer_class(dbms: str) -> type[SourceExplainer]:
     if dbms not in _EXPLAINERS:
         try:
-            importlib.import_module(f"anemometer.sources.{dbms}")
+            importlib.import_module(f"slowquery.sources.{dbms}")
         except ModuleNotFoundError as exc:
-            if exc.name == f"anemometer.sources.{dbms}":
+            if exc.name == f"slowquery.sources.{dbms}":
                 raise ExplainError(f"Unsupported dbms {dbms}") from None
             raise ExplainError(f"Driver for {dbms} is not installed ({exc.name})") from exc
     return _EXPLAINERS[dbms]

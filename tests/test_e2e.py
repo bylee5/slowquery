@@ -15,10 +15,10 @@ from pathlib import Path
 
 import pytest
 
-from anemometer.config import Datasource, Plugins, load_config
-from anemometer.db import connect
-from anemometer.web import create_app
-from tests.conftest import load_golden, load_schema, unescape_page
+from slowquery.config import Datasource, Plugins, load_config
+from slowquery.db import connect
+from slowquery.web import create_app
+from tests.conftest import load_golden, load_schema, renamed_php_page, unescape_page
 
 ROOT = Path(__file__).parents[1]
 FIXTURE = ROOT / "tests" / "fixtures" / "e2e_fixture.sql"
@@ -79,4 +79,4 @@ def test_matches_php_application(client, request_, expected):
         )
     else:
         response = client.get(url)
-    assert _normalize(response.get_data(as_text=True)) == _normalize(expected)
+    assert _normalize(response.get_data(as_text=True)) == _normalize(renamed_php_page(expected))

@@ -10,13 +10,13 @@ import pytest
 
 pytest.importorskip("psycopg")
 
-from anemometer import postgres  # noqa: E402
-from anemometer.collectors.cli import run_collector  # noqa: E402
-from anemometer.collectors.postgresql import checksum, result_from_snapshots  # noqa: E402
-from anemometer.config import Datasource, Plugins, load_config  # noqa: E402
-from anemometer.db import connect  # noqa: E402
-from anemometer.sources.postgresql import _split_name  # noqa: E402
-from anemometer.web import create_app  # noqa: E402
+from slowquery import postgres  # noqa: E402
+from slowquery.collectors.cli import run_collector  # noqa: E402
+from slowquery.collectors.postgresql import checksum, result_from_snapshots  # noqa: E402
+from slowquery.config import Datasource, Plugins, load_config  # noqa: E402
+from slowquery.db import connect  # noqa: E402
+from slowquery.sources.postgresql import _split_name  # noqa: E402
+from slowquery.web import create_app  # noqa: E402
 from tests.conftest import load_schema  # noqa: E402
 
 SEOUL = ZoneInfo("Asia/Seoul")
@@ -97,7 +97,7 @@ TABLES = {"global_query_review": "fact", "global_query_review_history": "dimensi
 
 @pytest.fixture
 def app_db(postgres_server):
-    name = f"anemometer_{uuid.uuid4().hex[:8]}"
+    name = f"slowquery_{uuid.uuid4().hex[:8]}"
     with postgres.connect(postgres_server) as admin:
         admin.execute(f"CREATE DATABASE {name}")
     with postgres.connect(postgres_server, database=name) as app:
@@ -165,7 +165,7 @@ def test_collect_and_show(mysql_db, postgres_server, app_db):
             " WHERE r.fingerprint LIKE 'SELECT * FROM orders WHERE status = $1%%'"
         )
         own = connection.fetch_all(
-            "SELECT checksum FROM global_query_review WHERE fingerprint LIKE '%%anemometer%%'"
+            "SELECT checksum FROM global_query_review WHERE fingerprint LIKE '%%slowquery%%'"
         )
     assert [(s["ts_cnt"], s["db_max"]) for s in selects] == [("3", app_db)]
     assert own == []

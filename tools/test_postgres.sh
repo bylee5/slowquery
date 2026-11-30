@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Start (or stop) a throwaway PostgreSQL server in Docker for the integration tests.
 #
-#   tools/test_postgres.sh start   # prints the ANEMOMETER_TEST_POSTGRES value to export
+#   tools/test_postgres.sh start   # prints the SLOWQUERY_TEST_POSTGRES value to export
 #   tools/test_postgres.sh stop    # removes the container and its data
 set -euo pipefail
 
-name="${TEST_POSTGRES_CONTAINER:-anemometer-test-postgres}"
+name="${TEST_POSTGRES_CONTAINER:-slowquery-test-postgres}"
 image="${TEST_POSTGRES_IMAGE:-postgres:16}"
 port="${TEST_POSTGRES_PORT:-35432}"
 password=test
@@ -22,7 +22,7 @@ start)
         if docker exec "$name" psql -U postgres -c 'SELECT 1' >/dev/null 2>&1; then
             docker exec "$name" psql -U postgres -q \
                 -c 'CREATE EXTENSION IF NOT EXISTS pg_stat_statements' >/dev/null
-            echo "ANEMOMETER_TEST_POSTGRES=postgres:$password@127.0.0.1:$port"
+            echo "SLOWQUERY_TEST_POSTGRES=postgres:$password@127.0.0.1:$port"
             exit 0
         fi
         sleep 2

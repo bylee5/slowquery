@@ -6,11 +6,11 @@ import re
 from collections.abc import Mapping
 from typing import Any
 
-from anemometer.db import Connection, DatabaseError, connect
-from anemometer.explain import ExplainError, SourceExplainer, register
-from anemometer.sql.rewrite import QueryRewrite
-from anemometer.sql.table_parser import parse_tables
-from anemometer.util.text_table import format_table
+from slowquery.db import Connection, DatabaseError, connect
+from slowquery.explain import ExplainError, SourceExplainer, register
+from slowquery.sql.rewrite import QueryRewrite
+from slowquery.sql.table_parser import parse_tables
+from slowquery.util.text_table import format_table
 
 __all__ = ["MySQLExplainer"]
 

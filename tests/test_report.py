@@ -6,10 +6,10 @@ from pathlib import Path
 
 import pytest
 
-from anemometer.config import ReportSpec, load_config
-from anemometer.db import connect
-from anemometer.report import ReportError, TableReport, remove_schema_name
-from anemometer.request_vars import RequestVars
+from slowquery.config import ReportSpec, load_config
+from slowquery.db import connect
+from slowquery.report import ReportError, TableReport, remove_schema_name
+from slowquery.request_vars import RequestVars
 from tests.conftest import load_golden, load_schema
 
 SAMPLE = Path(__file__).parents[1] / "conf" / "config.sample.py"

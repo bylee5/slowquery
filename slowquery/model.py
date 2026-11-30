@@ -1,6 +1,6 @@
 """Data access for the web application.
 
-:class:`AnemometerModel` answers configuration questions for the selected
+:class:`SlowQueryModel` answers configuration questions for the selected
 datasource (field names, defaults, review settings) and reads and updates the
 query review tables written by pt-query-digest:
 
@@ -19,12 +19,12 @@ import tempfile
 from collections.abc import Mapping, Sequence
 from typing import Any, Callable
 
-from anemometer.config import AppConfig, Datasource, ReportSpec
-from anemometer.db import Connection, Row, connect
-from anemometer.explain import SourceExplainer, open_explainer
-from anemometer.source_types import source_type_info
+from slowquery.config import AppConfig, Datasource, ReportSpec
+from slowquery.db import Connection, Row, connect
+from slowquery.explain import SourceExplainer, open_explainer
+from slowquery.source_types import source_type_info
 
-__all__ = ["AnemometerModel", "ModelError", "run_script"]
+__all__ = ["SlowQueryModel", "ModelError", "run_script"]
 
 SCRIPT_TIMEOUT = 60  # seconds
 
@@ -69,7 +69,7 @@ def _version_tuple(version: str) -> tuple[int, ...]:
     return tuple(int(part) for part in re.findall(r"\d+", version)[:3])
 
 
-class AnemometerModel:
+class SlowQueryModel:
     def __init__(self, config: AppConfig, *, connect: Callable[..., Connection] = connect) -> None:
         self.config = config
         self._connect = connect
@@ -251,7 +251,7 @@ class AnemometerModel:
     def init_query_explainer(self, sample: Mapping[str, Any] | None) -> None:
         """Connect to the server a sample came from (see PLUGINS["explain"]).
 
-        :raises anemometer.explain.ExplainError: if that isn't possible.
+        :raises slowquery.explain.ExplainError: if that isn't possible.
         """
         if not isinstance(sample, Mapping) or self.config.plugins.explain is None:
             return

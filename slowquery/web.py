@@ -5,12 +5,12 @@ and ``/index.php`` work, so existing bookmarks and favourites keep working.
 
 Environment variables:
 
-``ANEMOMETER_CONFIG``      configuration module (default: ``conf/config.py``
-                           next to the ``anemometer`` package)
-``ANEMOMETER_STATIC_DIR``  directory containing ``js/``, ``css/`` and ``img/``
+``SLOWQUERY_CONFIG``      configuration module (default: ``conf/config.py``
+                           next to the ``slowquery`` package)
+``SLOWQUERY_STATIC_DIR``  directory containing ``js/``, ``css/`` and ``img/``
                            (default: the repository root)
-``ANEMOMETER_SECRET_KEY``  key used to sign the session cookie
-``ANEMOMETER_TIMEZONE``    IANA time zone for graphs (default: server local time)
+``SLOWQUERY_SECRET_KEY``  key used to sign the session cookie
+``SLOWQUERY_TIMEZONE``    IANA time zone for graphs (default: server local time)
 """
 
 from __future__ import annotations
@@ -24,10 +24,10 @@ from zoneinfo import ZoneInfo
 from flask import Flask, Response, abort, redirect, request, send_from_directory, session
 from markupsafe import escape
 
-from anemometer.config import AppConfig, load_config
-from anemometer.controller import Anemometer
-from anemometer.request_vars import RequestVars, parse_php_params
-from anemometer.views import make_environment
+from slowquery.config import AppConfig, load_config
+from slowquery.controller import SlowQuery
+from slowquery.request_vars import RequestVars, parse_php_params
+from slowquery.views import make_environment
 
 __all__ = ["create_app"]
 
@@ -52,15 +52,15 @@ def create_app(
         A missing file (or ``None``) shows the "not configured" page.
     """
     if isinstance(config, (str, Path)):
-        config = load_config(os.environ.get("ANEMOMETER_CONFIG", config))
-    static_dir = Path(static_dir or os.environ.get("ANEMOMETER_STATIC_DIR", DEFAULT_STATIC_DIR))
-    timezone = timezone or os.environ.get("ANEMOMETER_TIMEZONE")
+        config = load_config(os.environ.get("SLOWQUERY_CONFIG", config))
+    static_dir = Path(static_dir or os.environ.get("SLOWQUERY_STATIC_DIR", DEFAULT_STATIC_DIR))
+    timezone = timezone or os.environ.get("SLOWQUERY_TIMEZONE")
     tz = ZoneInfo(timezone) if timezone else None
 
     app = Flask(__name__, static_folder=None)
-    app.secret_key = secret_key or os.environ.get("ANEMOMETER_SECRET_KEY")
+    app.secret_key = secret_key or os.environ.get("SLOWQUERY_SECRET_KEY")
     if not app.secret_key:
-        log.warning("ANEMOMETER_SECRET_KEY is not set; sessions won't survive a restart")
+        log.warning("SLOWQUERY_SECRET_KEY is not set; sessions won't survive a restart")
         app.secret_key = secrets.token_hex(32)
     env = make_environment()
 
@@ -75,10 +75,10 @@ def create_app(
         if config is None:
             action = "noconfig"
         authorization = request.authorization
-        controller: Anemometer | None = None
+        controller: SlowQuery | None = None
         status = 200
         try:
-            controller = Anemometer(
+            controller = SlowQuery(
                 config,
                 params,
                 env=env,

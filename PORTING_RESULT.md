@@ -1,5 +1,7 @@
 # Anemometer Python 이식 결과
 
+> 이 문서는 이식 당시 기록이다. 이후 프로젝트 이름을 SlowQuery로 바꿨다 (패키지 `anemometer` → `slowquery`, 환경 변수 `ANEMOMETER_*` → `SLOWQUERY_*`).
+
 PHP로 작성된 Box Anemometer 포크를 Python(Flask)으로 다시 작성했다. 계획과 단계별 결정은 [PORTING_PLAN.md](PORTING_PLAN.md)에 있다.
 
 ## 요약

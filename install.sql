@@ -1,4 +1,4 @@
--- Create the database needed for the Box Anemometer
+-- Create the database needed for SlowQuery
 DROP DATABASE IF EXISTS slow_query_log;
 CREATE DATABASE slow_query_log;
 USE slow_query_log;

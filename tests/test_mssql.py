@@ -10,13 +10,13 @@ import pytest
 
 pytest.importorskip("pymssql")
 
-from anemometer import mssql  # noqa: E402
-from anemometer.collectors.cli import run_collector  # noqa: E402
-from anemometer.collectors.mssql import checksum, result_from_runtime_stats  # noqa: E402
-from anemometer.config import Datasource, Plugins, load_config  # noqa: E402
-from anemometer.db import connect  # noqa: E402
-from anemometer.sources.mssql import _split_name  # noqa: E402
-from anemometer.web import create_app  # noqa: E402
+from slowquery import mssql  # noqa: E402
+from slowquery.collectors.cli import run_collector  # noqa: E402
+from slowquery.collectors.mssql import checksum, result_from_runtime_stats  # noqa: E402
+from slowquery.config import Datasource, Plugins, load_config  # noqa: E402
+from slowquery.db import connect  # noqa: E402
+from slowquery.sources.mssql import _split_name  # noqa: E402
+from slowquery.web import create_app  # noqa: E402
 from tests.conftest import load_schema  # noqa: E402
 
 SEOUL = ZoneInfo("Asia/Seoul")
@@ -144,7 +144,7 @@ TABLES = {"global_query_review": "fact", "global_query_review_history": "dimensi
 @pytest.fixture
 def workload(mssql_server):
     """A database with Query Store on (1 minute intervals) and a few queries run."""
-    name = f"anemometer_{uuid.uuid4().hex[:8]}"
+    name = f"slowquery_{uuid.uuid4().hex[:8]}"
     admin = mssql.connect(mssql_server)
     with admin.cursor() as cursor:
         cursor.execute(f"CREATE DATABASE {name}")
@@ -218,7 +218,7 @@ def test_collect_and_show(mysql_db, mssql_server, workload):
             " GROUP BY h.checksum"
         )
         own = connection.fetch_all(
-            "SELECT checksum FROM global_query_review WHERE fingerprint LIKE '%%anemometer%%'"
+            "SELECT checksum FROM global_query_review WHERE fingerprint LIKE '%%slowquery%%'"
         )
     assert len(selects) == 1
     assert selects[0]["n"] == "3"  # re-reading the open interval didn't double count

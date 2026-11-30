@@ -1,4 +1,4 @@
-"""``anemometer-collect``: run the collectors configured in COLLECTORS.
+"""``slowquery-collect``: run the collectors configured in COLLECTORS.
 
 Each entry of ``COLLECTORS`` in the configuration names the DBMS, the
 datasource whose review tables receive the data, and source settings::
@@ -13,8 +13,8 @@ datasource whose review tables receive the data, and source settings::
         },
     }
 
-Run it periodically, e.g. from cron: ``anemometer-collect`` (all collectors)
-or ``anemometer-collect mongo-prod``.
+Run it periodically, e.g. from cron: ``slowquery-collect`` (all collectors)
+or ``slowquery-collect mongo-prod``.
 """
 
 from __future__ import annotations
@@ -25,13 +25,13 @@ import os
 import sys
 from collections.abc import Sequence
 
-from anemometer.collectors.base import CollectorError, StorageWriter, collector_class
-from anemometer.config import AppConfig, load_config
-from anemometer.db import connect
+from slowquery.collectors.base import CollectorError, StorageWriter, collector_class
+from slowquery.config import AppConfig, load_config
+from slowquery.db import connect
 
 __all__ = ["main", "run_collector"]
 
-log = logging.getLogger("anemometer.collect")
+log = logging.getLogger("slowquery.collect")
 
 
 def run_collector(config: AppConfig, name: str) -> tuple[int, int]:
@@ -60,12 +60,12 @@ def run_collector(config: AppConfig, name: str) -> tuple[int, int]:
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Collect query statistics into Anemometer.")
+    parser = argparse.ArgumentParser(description="Collect query statistics into SlowQuery.")
     parser.add_argument("names", nargs="*", help="collectors to run (default: all)")
     parser.add_argument(
         "--config",
-        default=os.environ.get("ANEMOMETER_CONFIG", "conf/config.py"),
-        help="configuration file (default: $ANEMOMETER_CONFIG or conf/config.py)",
+        default=os.environ.get("SLOWQUERY_CONFIG", "conf/config.py"),
+        help="configuration file (default: $SLOWQUERY_CONFIG or conf/config.py)",
     )
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(message)s")

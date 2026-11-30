@@ -1,6 +1,6 @@
 """Page rendering: Jinja2 templates plus the JSON / debug outputs of the report API.
 
-The templates in ``anemometer/templates`` were converted from the original PHP
+The templates in ``slowquery/templates`` were converted from the original PHP
 views and keep their markup. Values are HTML-escaped (autoescape); inside
 ``<script>`` blocks use the ``js`` filter, which emits a JSON literal that is
 safe to embed in HTML.
@@ -18,7 +18,7 @@ from jinja2 import Environment, PackageLoader, Undefined, nodes
 from jinja2.compiler import CodeGenerator, Frame
 from markupsafe import Markup, escape
 
-from anemometer.util.hexconv import dec2hex
+from slowquery.util.hexconv import dec2hex
 
 __all__ = [
     "apply_callbacks",
@@ -172,7 +172,7 @@ class _PhpEnvironment(Environment):
 
 def make_environment() -> Environment:
     env = _PhpEnvironment(
-        loader=PackageLoader("anemometer", "templates"),
+        loader=PackageLoader("slowquery", "templates"),
         autoescape=True,
         finalize=php_echo,
         trim_blocks=True,

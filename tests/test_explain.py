@@ -2,8 +2,8 @@ from __future__ import annotations
 
 import pytest
 
-from anemometer.db import connect
-from anemometer.explain import ExplainError, open_explainer
+from slowquery.db import connect
+from slowquery.explain import ExplainError, open_explainer
 
 
 def _info(db):
@@ -127,7 +127,7 @@ def test_unsupported_dbms():
 
 
 def test_missing_driver(monkeypatch):
-    import anemometer.explain as explain
+    import slowquery.explain as explain
 
     def import_module(name):
         raise ModuleNotFoundError("No module named 'pymongo'", name="pymongo")

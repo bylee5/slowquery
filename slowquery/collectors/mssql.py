@@ -7,7 +7,7 @@ Settings (``COLLECTORS`` entry)::
         "datasource": "mssql",          # storage DATASOURCES entry
         "hostname": "sql1.example.com", # shown as the query's host
         "host": "sql1.example.com", "port": 1433,
-        "user": "anemometer", "password": os.environ["MSSQL_PASSWORD"],
+        "user": "slowquery", "password": os.environ["MSSQL_PASSWORD"],
         "databases": ["app"],           # optional; default: user databases with Query Store on
         "timezone": "Asia/Seoul",       # optional; default: local time
     }
@@ -25,8 +25,8 @@ from collections.abc import Iterable, Mapping
 from datetime import datetime, timezone
 from typing import Any
 
-from anemometer import mssql
-from anemometer.collectors.base import (
+from slowquery import mssql
+from slowquery.collectors.base import (
     Collector,
     Result,
     ReviewRow,
@@ -55,7 +55,7 @@ JOIN {db}.sys.query_store_query q ON q.query_id = p.query_id
 JOIN {db}.sys.query_store_query_text qt ON qt.query_text_id = q.query_text_id
 WHERE i.end_time > TODATETIMEOFFSET(%s, 0)
   AND q.is_internal_query = 0
-  AND qt.query_sql_text NOT LIKE '%%/* anemometer */%%'
+  AND qt.query_sql_text NOT LIKE '%%/* slowquery */%%'
 """
 
 DATABASES = (

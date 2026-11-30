@@ -1,5 +1,7 @@
 # Anemometer Python 이식 계획
 
+> 이 문서는 이식 당시 기록이다. 이후 프로젝트 이름을 SlowQuery로 바꿨다 (패키지 `anemometer` → `slowquery`, 환경 변수 `ANEMOMETER_*` → `SLOWQUERY_*`).
+
 원본: PHP 5.3+ 웹 앱 (Box Anemometer 포크). `pt-query-digest`가 MySQL에 적재한 슬로우 쿼리 집계를 조회·그래프·리뷰하는 도구.
 목표: 서버 측 PHP 코드(`index.php`, `lib/`, `views/`, `conf/`)를 Python으로 재작성한다. 프런트엔드 정적 자원(`js/`, `css/`, `img/`)과 DB 스키마(`*.sql`)는 그대로 재사용한다.
 

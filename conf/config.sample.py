@@ -1,6 +1,6 @@
-"""Anemometer configuration.
+"""SlowQuery configuration.
 
-Copy this file to ``conf/config.py`` (or point ANEMOMETER_CONFIG at another
+Copy this file to ``conf/config.py`` (or point SLOWQUERY_CONFIG at another
 path) and adjust it. All environment specific settings live here.
 
 Keep secrets out of this file where possible; the samples below read
@@ -10,7 +10,7 @@ passwords from environment variables.
 import os
 from datetime import date, datetime
 
-from anemometer.config import relative_time
+from slowquery.config import relative_time
 
 # ---------------------------------------------------------------------------
 # Datasources
@@ -28,21 +28,21 @@ DATASOURCES = {
         "port": 3306,
         "db": "slow_query_log",
         "user": "root",
-        "password": os.environ.get("ANEMOMETER_DB_PASSWORD", ""),
+        "password": os.environ.get("SLOWQUERY_DB_PASSWORD", ""),
         "tables": {
             "global_query_review": "fact",
             "global_query_review_history": "dimension",
         },
         "source_type": "slow_query_log",
     },
-    # If you're using Anemometer with MySQL 5.6's performance schema:
+    # If you're using SlowQuery with MySQL 5.6's performance schema:
     #
     # "mysql56": {
     #     "host": "localhost",
     #     "port": 3306,
     #     "db": "performance_schema",
     #     "user": "root",
-    #     "password": os.environ.get("ANEMOMETER_DB_PASSWORD", ""),
+    #     "password": os.environ.get("SLOWQUERY_DB_PASSWORD", ""),
     #     "tables": {"events_statements_summary_by_digest": "fact"},
     #     "source_type": "performance_schema",
     # },
@@ -55,7 +55,7 @@ DATASOURCES = {
     #     "port": 3306,
     #     "db": "slow_query_log",
     #     "user": "root",
-    #     "password": os.environ.get("ANEMOMETER_DB_PASSWORD", ""),
+    #     "password": os.environ.get("SLOWQUERY_DB_PASSWORD", ""),
     #     "tables": {
     #         "events_statements": "fact",
     #         "events_statements_history": "dimension",
@@ -265,13 +265,13 @@ def explain_connection(sample):
         "port": int(port),
         "db": sample.get("db_max") or "mysql",
         "user": "root",
-        "password": os.environ.get("ANEMOMETER_EXPLAIN_PASSWORD", ""),
+        "password": os.environ.get("SLOWQUERY_EXPLAIN_PASSWORD", ""),
     }
 
 
 # For other DBMSs return their details with a "dbms" key instead, e.g.
 #   {"dbms": "mongodb", "uri": "mongodb://user:pass@mongo1:27017"}
-# (see anemometer/sources/<dbms>.py). "show_explain": True shows the plan on
+# (see slowquery/sources/<dbms>.py). "show_explain": True shows the plan on
 # the query page.
 PLUGINS = {
     "visual_explain": "/usr/bin/pt-visual-explain",
@@ -286,7 +286,7 @@ PLUGINS = {
 # ---------------------------------------------------------------------------
 # Reports: how SQL queries are built from the search form. It shouldn't be
 # necessary to change these, and you can break reporting by doing so. See
-# anemometer.report for the meaning of the filters ("clear|where" etc.).
+# slowquery.report for the meaning of the filters ("clear|where" etc.).
 # ---------------------------------------------------------------------------
 def weekend_marker(value):
     """Table cell callback: flag Saturdays and Sundays with the "weekend" class."""
@@ -418,20 +418,20 @@ REPORTS = {
 
 
 # ---------------------------------------------------------------------------
-# Collectors for other DBMSs (run with ``anemometer-collect``)
+# Collectors for other DBMSs (run with ``slowquery-collect``)
 #
 # MySQL is collected with pt-query-digest. For MongoDB (and later MSSQL and
 # PostgreSQL) a collector reads the server's statistics and stores them in a
 # datasource's review tables (create them with install.sql; use the source
 # type of the DBMS, e.g. "source_type": "mongodb"). See
-# anemometer/collectors/<dbms>.py for each collector's settings.
+# slowquery/collectors/<dbms>.py for each collector's settings.
 # ---------------------------------------------------------------------------
 COLLECTORS = {
     # "mongo1": {
     #     "dbms": "mongodb",
     #     "datasource": "mongo",           # a DATASOURCES entry
     #     "hostname": "mongo1.example.com",
-    #     "uri": os.environ.get("ANEMOMETER_MONGO_URI", ""),
+    #     "uri": os.environ.get("SLOWQUERY_MONGO_URI", ""),
     #     "databases": ["app"],            # default: all user databases
     # },
     # "pg1": {
@@ -439,15 +439,15 @@ COLLECTORS = {
     #     "datasource": "pg",
     #     "hostname": "pg1.example.com",
     #     "host": "pg1.example.com", "port": 5432, "db": "postgres",
-    #     "user": "anemometer",
-    #     "password": os.environ.get("ANEMOMETER_PG_PASSWORD", ""),
+    #     "user": "slowquery",
+    #     "password": os.environ.get("SLOWQUERY_PG_PASSWORD", ""),
     # },
     # "sql1": {
     #     "dbms": "mssql",
     #     "datasource": "mssql",
     #     "hostname": "sql1.example.com",
     #     "host": "sql1.example.com", "port": 1433,
-    #     "user": "anemometer",
-    #     "password": os.environ.get("ANEMOMETER_MSSQL_PASSWORD", ""),
+    #     "user": "slowquery",
+    #     "password": os.environ.get("SLOWQUERY_MSSQL_PASSWORD", ""),
     # },
 }

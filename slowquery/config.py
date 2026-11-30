@@ -19,7 +19,7 @@ from pathlib import Path
 from types import ModuleType
 from typing import Any, Callable
 
-from anemometer.util.timeutil import resolve_relative_date
+from slowquery.util.timeutil import resolve_relative_date
 
 __all__ = [
     "AppConfig",
@@ -76,7 +76,7 @@ class ReportSpec:
     """How search form fields map onto SQL for one source type.
 
     ``fields`` maps a table alias to ``{field: "filter|filter|..."}``; see
-    :mod:`anemometer.report` for the available filters.
+    :mod:`slowquery.report` for the available filters.
     """
 
     fields: Mapping[str, Mapping[str, str]]
@@ -110,7 +110,7 @@ class AppConfig:
     review_types: Sequence[str] = ()
     plugins: Plugins = field(default_factory=Plugins)
     time_columns: Sequence[str] = ()
-    # name -> settings for ``anemometer-collect`` (see anemometer.collectors)
+    # name -> settings for ``slowquery-collect`` (see slowquery.collectors)
     collectors: Mapping[str, Mapping[str, Any]] = field(default_factory=dict)
 
     def defaults(self, kind: str, source_type: str | None) -> dict[str, Any]:
@@ -185,7 +185,7 @@ def load_config(path: str | Path) -> AppConfig | None:
     path = Path(path)
     if not path.is_file():
         return None
-    spec = importlib.util.spec_from_file_location("anemometer_site_config", path)
+    spec = importlib.util.spec_from_file_location("slowquery_site_config", path)
     if spec is None or spec.loader is None:
         raise ConfigError(f"cannot load configuration from {path}")
     module = importlib.util.module_from_spec(spec)

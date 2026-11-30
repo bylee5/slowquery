@@ -10,8 +10,8 @@ import pymssql
 
 __all__ = ["MARKER", "connect", "fetch_all", "quote_name", "render_showplan", "strip_parameters"]
 
-# Prepended to Anemometer's own statements so the collector can skip them.
-MARKER = "/* anemometer */"
+# Prepended to SlowQuery's own statements so the collector can skip them.
+MARKER = "/* slowquery */"
 
 _SHOWPLAN = "{http://schemas.microsoft.com/sqlserver/2004/07/showplan}"
 

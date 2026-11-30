@@ -10,8 +10,8 @@ from psycopg.rows import dict_row
 
 __all__ = ["MARKER", "connect", "fetch_all"]
 
-# Prepended to Anemometer's own statements so the collector can skip them.
-MARKER = "/* anemometer */"
+# Prepended to SlowQuery's own statements so the collector can skip them.
+MARKER = "/* slowquery */"
 
 
 def connect(

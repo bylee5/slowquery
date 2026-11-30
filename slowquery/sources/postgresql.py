@@ -17,9 +17,9 @@ from typing import Any
 
 import psycopg
 
-from anemometer import postgres
-from anemometer.explain import ExplainError, SourceExplainer, register
-from anemometer.sql.table_parser import parse_tables
+from slowquery import postgres
+from slowquery.explain import ExplainError, SourceExplainer, register
+from slowquery.sql.table_parser import parse_tables
 
 __all__ = ["PostgresExplainer"]
 

@@ -7,8 +7,8 @@ from zoneinfo import ZoneInfo
 
 import pytest
 
-from anemometer.collectors import base
-from anemometer.collectors.base import (
+from slowquery.collectors import base
+from slowquery.collectors.base import (
     Collector,
     CollectorError,
     Event,
@@ -20,9 +20,9 @@ from anemometer.collectors.base import (
     summarize_events,
     to_storage_time,
 )
-from anemometer.collectors.cli import main, run_collector
-from anemometer.config import Datasource, load_config
-from anemometer.db import connect
+from slowquery.collectors.cli import main, run_collector
+from slowquery.config import Datasource, load_config
+from slowquery.db import connect
 from tests.conftest import load_schema
 
 SEOUL = ZoneInfo("Asia/Seoul")

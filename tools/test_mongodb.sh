@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Start (or stop) a throwaway MongoDB server in Docker for the integration tests.
 #
-#   tools/test_mongodb.sh start   # prints the ANEMOMETER_TEST_MONGODB value to export
+#   tools/test_mongodb.sh start   # prints the SLOWQUERY_TEST_MONGODB value to export
 #   tools/test_mongodb.sh stop    # removes the container and its data
 set -euo pipefail
 
-name="${TEST_MONGODB_CONTAINER:-anemometer-test-mongodb}"
+name="${TEST_MONGODB_CONTAINER:-slowquery-test-mongodb}"
 image="${TEST_MONGODB_IMAGE:-mongo:7.0}"
 port="${TEST_MONGODB_PORT:-37017}"
 
@@ -17,7 +17,7 @@ start)
     fi
     for _ in $(seq 60); do
         if docker exec "$name" mongosh --quiet --eval 'db.runCommand({ping: 1}).ok' >/dev/null 2>&1; then
-            echo "ANEMOMETER_TEST_MONGODB=mongodb://127.0.0.1:$port"
+            echo "SLOWQUERY_TEST_MONGODB=mongodb://127.0.0.1:$port"
             exit 0
         fi
         sleep 2

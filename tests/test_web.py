@@ -7,9 +7,9 @@ from pathlib import Path
 
 import pytest
 
-from anemometer.config import Datasource, Plugins, load_config
-from anemometer.db import connect
-from anemometer.web import create_app
+from slowquery.config import Datasource, Plugins, load_config
+from slowquery.db import connect
+from slowquery.web import create_app
 from tests.conftest import load_schema
 
 SAMPLE = Path(__file__).parents[1] / "conf" / "config.sample.py"
@@ -20,14 +20,14 @@ TABLES = {"global_query_review": "fact", "global_query_review_history": "dimensi
 def test_noconfig_page():
     client = create_app(None, secret_key="test").test_client()
     page = client.get("/").get_data(as_text=True)
-    assert "You're seeing this page because you haven't configured Anemometer yet." in page
+    assert "You're seeing this page because you haven't configured SlowQuery yet." in page
     assert page.rstrip().endswith("</html>")
 
 
 def test_static_files():
     client = create_app(None, static_dir=REPO_ROOT, secret_key="test").test_client()
     assert client.get("/js/jquery-1.8.3.min.js").status_code == 200
-    assert client.get("/img/anemometer.png").status_code == 200
+    assert client.get("/img/slowquery.png").status_code == 200
     assert client.get("/js/missing.js").status_code == 404
     assert client.get("/lib/Anemometer.php").status_code == 404
 

@@ -1,4 +1,4 @@
-"""Fill a MySQL server with demo data for trying out Anemometer.
+"""Fill a MySQL server with demo data for trying out SlowQuery.
 
 Creates (dropping them first!) two databases:
 
@@ -25,7 +25,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from anemometer.db import connect  # noqa: E402
+from slowquery.db import connect  # noqa: E402
 
 INSTALL_SQL = Path(__file__).resolve().parents[1] / "install.sql"
 HOSTS = ["db1.example.com", "db2.example.com"]

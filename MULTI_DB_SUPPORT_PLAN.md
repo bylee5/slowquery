@@ -1,6 +1,6 @@
 # MSSQL · PostgreSQL · MongoDB 지원 계획
 
-현재 Anemometer는 MySQL 전용이다. 이 문서는 MSSQL, PostgreSQL, MongoDB를 추가로 지원하기 위한 계획이다. 코드는 아직 작성하지 않았다.
+현재 SlowQuery는 MySQL 전용이다. 이 문서는 MSSQL, PostgreSQL, MongoDB를 추가로 지원하기 위한 계획이다. 코드는 아직 작성하지 않았다.
 
 ---
 
@@ -9,7 +9,7 @@
 | | 의미 | 이 문서의 입장 |
 |---|---|---|
 | **A. 분석 대상 확장** | MSSQL·PostgreSQL·MongoDB 서버의 느린 쿼리를 수집해, 지금처럼 리포트·그래프·리뷰로 보여 준다 | **주목표** |
-| **B. 저장소 교체** | Anemometer가 수집 결과를 저장하는 DB(현재 MySQL `slow_query_log`)를 다른 DBMS로 바꾼다 | 선택 사항. 비용이 크므로 필요할 때만 (6절) |
+| **B. 저장소 교체** | SlowQuery가 수집 결과를 저장하는 DB(현재 MySQL `slow_query_log`)를 다른 DBMS로 바꾼다 | 선택 사항. 비용이 크므로 필요할 때만 (6절) |
 
 A를 하면 B는 필요 없다. 어떤 DBMS를 분석하든 수집 결과는 지금의 MySQL 저장소에 같은 형식으로 쌓으면 된다. 아래 계획은 이 전제(**저장소는 MySQL 유지**)를 따른다.
 
@@ -18,15 +18,15 @@ A를 하면 B는 필요 없다. 어떤 DBMS를 분석하든 수집 결과는 지
 ## 1. 현재 구조와 MySQL에 묶인 지점
 
 ```
-[대상 MySQL] ─ 슬로우 로그 ─(pt-query-digest)→ [저장소 MySQL] ─→ Anemometer 웹
+[대상 MySQL] ─ 슬로우 로그 ─(pt-query-digest)→ [저장소 MySQL] ─→ SlowQuery 웹
       ↑                                                            │
       └──────────── EXPLAIN / SHOW CREATE TABLE ───────────────────┘
 ```
 
 | 영역 | MySQL 종속 내용 | 위치 | 대상 확장(A) 시 |
 |---|---|---|---|
-| 수집 | 슬로우 로그 + `pt-query-digest`(MySQL 로그 전용) | 외부 도구, `scripts/anemometer_collect.sh` | **DBMS별 수집기 새로 필요** |
-| 대상 서버 조회 | `EXPLAIN`, `SHOW CREATE TABLE`, `SHOW TABLE STATUS`, DML→SELECT 변환(MySQL EXPLAIN 제약 대응) | `anemometer/explain.py`, `anemometer/sql/` | **DBMS별 구현 필요** |
+| 수집 | 슬로우 로그 + `pt-query-digest`(MySQL 로그 전용) | 외부 도구, `scripts/slowquery_collect.sh` | **DBMS별 수집기 새로 필요** |
+| 대상 서버 조회 | `EXPLAIN`, `SHOW CREATE TABLE`, `SHOW TABLE STATUS`, DML→SELECT 변환(MySQL EXPLAIN 제약 대응) | `slowquery/explain.py`, `slowquery/sql/` | **DBMS별 구현 필요** |
 | 체크섬 형식 | 16진수·숫자만 허용 | `controller.py` `_translate_checksum` | 수집기가 16진수로 맞추면 유지 |
 | 소스 유형 분기 | `slow_query_log`, `performance_schema`, `performance_schema_history` 하드코딩 | `controller.py`, `model.py` | 유형 추가 |
 | 화면 문구 | "Create Table Statements", SQL 문법 강조(`lang-sql`) | `templates/show_query.html` | DBMS별 문구 |
@@ -74,7 +74,7 @@ A를 하면 B는 필요 없다. 어떤 DBMS를 분석하든 수집 결과는 지
 - 소스 유형(`source_type`)에 `postgresql`, `mssql`, `mongodb`를 추가한다. 저장 스키마가 `slow_query_log`와 같으므로 리포트 정의(`REPORTS`)도 같은 내용을 공유하고, 기본값(`REPORT_DEFAULTS` 등)만 유형별로 다르게 줄 수 있다. 유형별 기본값 구조는 이미 지원한다.
 - 데이터소스는 지금처럼 **저장소** 접속 정보를 가진다. 대상 서버 접속 정보는 지금처럼 `PLUGINS["explain"]` 콜백이 이력 행을 보고 돌려준다. 이때 어떤 DBMS인지(`dbms`)도 함께 돌려주게 확장한다.
 
-### 2.3 DBMS 어댑터 (`anemometer/sources/`)
+### 2.3 DBMS 어댑터 (`slowquery/sources/`)
 
 대상 서버와 하는 일을 하나의 인터페이스로 묶는다. 현재 `explain.py`는 MySQL 어댑터가 된다.
 
@@ -89,9 +89,9 @@ A를 하면 B는 필요 없다. 어떤 DBMS를 분석하든 수집 결과는 지
 
 원칙:
 - **어떤 경우에도 쿼리를 실제로 실행하지 않는다.** `EXPLAIN ANALYZE`, MongoDB `executionStats`, MSSQL 실제 실행 계획은 쓰지 않는다.
-- 드라이버는 선택 설치로 둔다: `pip install anemometer[postgresql]`, `[mssql]`, `[mongodb]`. MySQL만 쓰는 사용자는 지금과 같다.
+- 드라이버는 선택 설치로 둔다: `pip install slowquery[postgresql]`, `[mssql]`, `[mongodb]`. MySQL만 쓰는 사용자는 지금과 같다.
 
-### 2.4 수집기 (`anemometer/collectors/`, 명령 `anemometer-collect`)
+### 2.4 수집기 (`slowquery/collectors/`, 명령 `slowquery-collect`)
 
 MySQL은 슬로우 로그 파일을 대상 서버에서 처리하지만, 나머지는 **통계 뷰를 원격으로 읽어** 저장소에 쓴다. 그래서 하나의 수집 명령을 cron 등으로 주기 실행하는 방식으로 통일한다.
 
@@ -173,7 +173,7 @@ SQL이 아니어서 정규화·표시를 따로 만들어야 하므로 마지막
 | 부하 | 낮음 | 낮음 | 프로파일러 사용 시 쓰기 부하 있음 |
 | 민감정보 | 저장 문장이 매개변수화되어 리터럴 없음 | 같음 | `command`에 실제 값이 들어감 → 샘플 저장 여부 결정 필요 |
 
-공통: 대상 서버마다 Anemometer(또는 수집기)가 네트워크로 접속할 수 있어야 한다. MySQL 방식처럼 대상 서버에서 로그 파일을 처리할 필요는 없다.
+공통: 대상 서버마다 SlowQuery(또는 수집기)가 네트워크로 접속할 수 있어야 한다. MySQL 방식처럼 대상 서버에서 로그 파일을 처리할 필요는 없다.
 
 ---
 
@@ -194,7 +194,7 @@ SQL이 아니어서 정규화·표시를 따로 만들어야 하므로 마지막
 7절 결정에 따라 순서는 MongoDB → MSSQL → PostgreSQL로 진행한다(3절의 단계 번호 순서와 다름).
 
 - [x] 선행: 화면 출력 HTML 이스케이프
-- [x] 1단계 공통 기반: 대상 서버 어댑터(`anemometer/explain.py`, `anemometer/sources/`), 소스 유형(`anemometer/source_types.py`), 수집기 공통부와 `anemometer-collect`(`anemometer/collectors/`)
+- [x] 1단계 공통 기반: 대상 서버 어댑터(`slowquery/explain.py`, `slowquery/sources/`), 소스 유형(`slowquery/source_types.py`), 수집기 공통부와 `slowquery-collect`(`slowquery/collectors/`)
 - [x] MongoDB: 프로파일러 수집기, explain·인덱스·컬렉션 상태 어댑터
 - [x] MSSQL: Query Store 수집기, 실행계획(Query Store 계획 XML)·정의·크기 어댑터. SQL Server 2022 실서버 통합 테스트 통과 (Docker Desktop 업그레이드 후 실행)
 - [x] PostgreSQL: `pg_stat_statements` 스냅숏 차이 수집기, `EXPLAIN (GENERIC_PLAN)`·정의·통계 어댑터 (PostgreSQL 16으로 검증)
@@ -208,7 +208,7 @@ SQL이 아니어서 정규화·표시를 따로 만들어야 하므로 마지막
 - MSSQL·PostgreSQL 체크섬은 DB 이름과 `query_hash`/`queryid`로 만든다. 같은 문장이 여러 DB에 있으면 저장 키가 겹치기 때문이다.
 - MSSQL `fingerprint`·`sample`은 Query Store 문장 앞의 매개변수 선언(`(@p1 int, ...)`)을 뗀 문장으로 저장한다. 목록의 snippet이 선언부터 보이지 않게 하기 위해서다. 실행계획은 선언을 떼어 낸 문장이 같은 Query Store 문장을 찾아 보여 준다.
 - PostgreSQL의 최대·최소 실행 시간은 리셋 이후 누적값이라 구간 값으로 쓸 수 없어 저장하지 않는다. 첫 수집은 기준 스냅숏만 남긴다.
-- Anemometer가 대상 서버에 실행하는 쿼리에는 `/* anemometer */` 표시를 달고, 수집할 때 제외한다.
+- SlowQuery가 대상 서버에 실행하는 쿼리에는 `/* slowquery */` 표시를 달고, 수집할 때 제외한다.
 - 원본 포크에서 꺼져 있던 쿼리 상세 화면의 실행계획 표시는 `PLUGINS["show_explain"]`으로 켤 수 있게 했다(기본 꺼짐).
 
 ## 7. 착수 전에 정할 사항

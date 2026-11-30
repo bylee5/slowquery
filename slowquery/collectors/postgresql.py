@@ -7,7 +7,7 @@ Settings (``COLLECTORS`` entry)::
         "datasource": "pg",             # storage DATASOURCES entry
         "hostname": "pg1.example.com",  # shown as the query's host
         "host": "pg1.example.com", "port": 5432,
-        "user": "anemometer", "password": os.environ["PG_PASSWORD"],
+        "user": "slowquery", "password": os.environ["PG_PASSWORD"],
         "db": "postgres",               # where the pg_stat_statements extension is created
         "databases": ["app"],           # optional; default: all databases
         "timezone": "Asia/Seoul",       # optional; default: local time
@@ -29,8 +29,8 @@ from collections.abc import Iterable, Mapping
 from datetime import datetime
 from typing import Any
 
-from anemometer import postgres
-from anemometer.collectors.base import Collector, Result, ReviewRow, register, to_storage_time
+from slowquery import postgres
+from slowquery.collectors.base import Collector, Result, ReviewRow, register, to_storage_time
 
 __all__ = ["PostgresCollector", "result_from_snapshots"]
 
@@ -40,7 +40,7 @@ SELECT s.queryid::text AS queryid, d.datname, r.rolname, s.userid::text AS useri
 FROM pg_stat_statements s
 JOIN pg_database d ON d.oid = s.dbid
 LEFT JOIN pg_roles r ON r.oid = s.userid
-WHERE s.queryid IS NOT NULL AND s.query NOT LIKE '%/* anemometer */%'
+WHERE s.queryid IS NOT NULL AND s.query NOT LIKE '%/* slowquery */%'
 """
 
 Snapshot = dict[str, list[float]]  # key -> [calls, total_time (ms), rows]

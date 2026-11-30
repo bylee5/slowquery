@@ -17,8 +17,8 @@ from bson import json_util
 from pymongo import MongoClient
 from pymongo.errors import PyMongoError
 
-from anemometer import mongo
-from anemometer.explain import ExplainError, SourceExplainer, register
+from slowquery import mongo
+from slowquery.explain import ExplainError, SourceExplainer, register
 
 __all__ = ["MongoExplainer"]
 

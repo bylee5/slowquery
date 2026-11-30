@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import pytest
 
-from anemometer.db import ConnectError, Connection, DatabaseError, connect
+from slowquery.db import ConnectError, Connection, DatabaseError, connect
 
 
 def test_database_error_text():

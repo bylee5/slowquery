@@ -5,9 +5,9 @@ from zoneinfo import ZoneInfo
 
 import pytest
 
-from anemometer.request_vars import RequestVars
-from anemometer.util.hexconv import dec2hex
-from anemometer.views import (
+from slowquery.request_vars import RequestVars
+from slowquery.util.hexconv import dec2hex
+from slowquery.views import (
     apply_callbacks,
     flatten_array,
     graph_series,
@@ -19,7 +19,7 @@ from anemometer.views import (
     report_json2,
     report_printr,
 )
-from tests.conftest import load_golden, unescape_page
+from tests.conftest import load_golden, renamed_php_page, unescape_page
 
 SEOUL = ZoneInfo("Asia/Seoul")
 SITE_URL = "/anemometer/index.php"
@@ -81,7 +81,7 @@ def test_templates_match_php(env, case, expected):
         "<code>conf/sample.config.inc.php</code>, rename it to <code>conf/config.inc.php</code>",
         "<code>conf/config.sample.py</code>, copy it to <code>conf/config.py</code>",
     )
-    assert _normalize(html) == _normalize(expected)
+    assert _normalize(html) == _normalize(renamed_php_page(expected))
 
 
 @pytest.mark.parametrize(("case", "expected"), _cases(json_views=True))
@@ -155,7 +155,7 @@ def test_graph_series_local_time_default():
     ],
 )
 def test_php_eq(left, right, expected):
-    from anemometer.views import php_eq
+    from slowquery.views import php_eq
 
     assert php_eq(left, right) is expected
     assert php_eq(right, left) is expected

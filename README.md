@@ -1,5 +1,5 @@
-Anemometer
-==========
+SlowQuery
+=========
 
 MySQL 슬로 쿼리 로그를 보는 웹 화면이다.
 [pt-query-digest](https://docs.percona.com/percona-toolkit/pt-query-digest.html)가
@@ -26,10 +26,10 @@ PHP로 된 [Box Anemometer](https://github.com/box/Anemometer)를 Python으로 �
 ## 구성
 
 ```
-슬로 쿼리 로그 --(pt-query-digest)--> MySQL "slow_query_log" DB --> Anemometer
+슬로 쿼리 로그 --(pt-query-digest)--> MySQL "slow_query_log" DB --> SlowQuery
 ```
 
-Anemometer는 요약을 읽고 리뷰 내용을 덧붙이기만 한다. 요약을 만드는 일은
+SlowQuery는 요약을 읽고 리뷰 내용을 덧붙이기만 한다. 요약을 만드는 일은
 `pt-query-digest`가 하며, 보통 cron으로 주기적으로 돌린다.
 
 ## 설치
@@ -38,8 +38,8 @@ Anemometer는 요약을 읽고 리뷰 내용을 덧붙이기만 한다. 요약�
 
 ```sh
 mysql -h db.example.com < install.sql
-mysql -h db.example.com -e "CREATE USER 'anemometer'@'%' IDENTIFIED BY '...';
-  GRANT ALL ON slow_query_log.* TO 'anemometer'@'%';"
+mysql -h db.example.com -e "CREATE USER 'slowquery'@'%' IDENTIFIED BY '...';
+  GRANT ALL ON slow_query_log.* TO 'slowquery'@'%';"
 ```
 
 체크섬은 `CHAR(32)`로 저장한다(Percona Toolkit 3.x 형식). MySQL 5.6
@@ -48,7 +48,7 @@ mysql -h db.example.com -e "CREATE USER 'anemometer'@'%' IDENTIFIED BY '...';
 ### 2. 슬로 쿼리 요약 수집
 
 ```sh
-pt-query-digest --user=anemometer --password=... \
+pt-query-digest --user=slowquery --password=... \
   --review  h=db.example.com,D=slow_query_log,t=global_query_review \
   --history h=db.example.com,D=slow_query_log,t=global_query_review_history \
   --no-report --limit=0% \
@@ -56,7 +56,7 @@ pt-query-digest --user=anemometer --password=... \
   /var/lib/mysql/db.example.com-slow.log
 ```
 
-`scripts/anemometer_collect.sh`는 이 과정을 cron용으로 묶은 스크립트다. 정해진
+`scripts/slowquery_collect.sh`는 이 과정을 cron용으로 묶은 스크립트다. 정해진
 시간 동안 슬로 로그를 켰다가 요약하고 다시 끈다(사용법은 스크립트 머리말 참고).
 
 ### 다른 DBMS: MongoDB, PostgreSQL, SQL Server
@@ -75,8 +75,8 @@ pt-query-digest --user=anemometer --password=... \
    `source_type`을 DBMS 이름(`mongodb`, `postgresql`, `mssql`)으로 지정한
    데이터소스를 추가한다.
 2. 드라이버를 설치하고(`pip install -e ".[postgresql]"` 등) `COLLECTORS` 항목을
-   추가한 뒤(`conf/config.sample.py`와 `anemometer/collectors/<dbms>.py`의
-   설명 참고) `anemometer-collect`를 주기적으로 실행한다. 예를 들어 cron으로 1분마다
+   추가한 뒤(`conf/config.sample.py`와 `slowquery/collectors/<dbms>.py`의
+   설명 참고) `slowquery-collect`를 주기적으로 실행한다. 예를 들어 cron으로 1분마다
    돌린다.
 3. 쿼리 상세 화면에 실행계획, 테이블·컬렉션 정의, 통계를 보여 주려면
    `PLUGINS["explain"]`이 `"dbms"` 키를 포함한 접속 정보를 돌려주게 하고
@@ -90,21 +90,21 @@ pt-query-digest --user=anemometer --password=... \
 python -m venv .venv
 .venv/bin/pip install -e .                 # Windows: .venv\Scripts\pip
 cp conf/config.sample.py conf/config.py    # 복사한 뒤 수정
-export ANEMOMETER_SECRET_KEY=...           # 세션 쿠키 서명 키
-.venv/bin/flask --app "anemometer.web:create_app()" run
+export SLOWQUERY_SECRET_KEY=...           # 세션 쿠키 서명 키
+.venv/bin/flask --app "slowquery.web:create_app()" run
 ```
 
-운영 환경에서는 WSGI 서버를 쓴다. 예: `gunicorn "anemometer.web:create_app()"`
-(Linux), `waitress-serve --call anemometer.web:create_app` (Windows).
+운영 환경에서는 WSGI 서버를 쓴다. 예: `gunicorn "slowquery.web:create_app()"`
+(Linux), `waitress-serve --call slowquery.web:create_app` (Windows).
 
 환경 변수:
 
 | 변수 | 의미 |
 |---|---|
-| `ANEMOMETER_CONFIG` | 설정 파일 (기본값 `conf/config.py`) |
-| `ANEMOMETER_SECRET_KEY` | 세션 서명 키 |
-| `ANEMOMETER_TIMEZONE` | 그래프에 쓰는 시간대 (기본값: 서버 현지 시간) |
-| `ANEMOMETER_STATIC_DIR` | `js/`, `css/`, `img/`가 있는 디렉터리 (기본값: 이 저장소) |
+| `SLOWQUERY_CONFIG` | 설정 파일 (기본값 `conf/config.py`) |
+| `SLOWQUERY_SECRET_KEY` | 세션 서명 키 |
+| `SLOWQUERY_TIMEZONE` | 그래프에 쓰는 시간대 (기본값: 서버 현지 시간) |
+| `SLOWQUERY_STATIC_DIR` | `js/`, `css/`, `img/`가 있는 디렉터리 (기본값: 이 저장소) |
 
 URL은 PHP 버전과 같은 `/index.php?action=report&datasource=...` 형식이라 기존
 북마크를 그대로 쓸 수 있다.
@@ -115,12 +115,12 @@ URL은 PHP 버전과 같은 `/index.php?action=report&datasource=...` 형식이�
 .venv/bin/pip install -e ".[dev]"
 .venv/bin/pytest                           # MySQL 테스트는 건너뜀
 tools/test_mysql.sh start                  # Docker로 임시 MySQL 5.7 실행
-export ANEMOMETER_TEST_MYSQL=root:test@127.0.0.1:33306
+export SLOWQUERY_TEST_MYSQL=root:test@127.0.0.1:33306
 .venv/bin/pytest                           # 전체 테스트
 tools/test_mysql.sh stop                   # 컨테이너와 데이터 삭제
-tools/test_mongodb.sh start                # MongoDB 테스트: ANEMOMETER_TEST_MONGODB
-tools/test_postgres.sh start               # PostgreSQL 테스트: ANEMOMETER_TEST_POSTGRES
-tools/test_mssql.sh start                  # SQL Server 테스트: ANEMOMETER_TEST_MSSQL
+tools/test_mongodb.sh start                # MongoDB 테스트: SLOWQUERY_TEST_MONGODB
+tools/test_postgres.sh start               # PostgreSQL 테스트: SLOWQUERY_TEST_POSTGRES
+tools/test_mssql.sh start                  # SQL Server 테스트: SLOWQUERY_TEST_MSSQL
 ```
 
 `tools/load_demo_data.py`는 화면을 직접 써 볼 수 있도록 테스트 서버에 일주일 치
@@ -133,17 +133,17 @@ PHP 애플리케이션의 페이지 전체를 비교하는 테스트도 있다(`
 
 | 경로 | 내용 |
 |---|---|
-| `anemometer/web.py` | Flask 앱, 라우팅(`?action=`) |
-| `anemometer/controller.py` | 각 동작: 리포트, 그래프 검색, 쿼리 상세, 리뷰 |
-| `anemometer/report.py` | 검색 폼 값으로 집계 SQL 생성 |
-| `anemometer/model.py` | 데이터소스 설정, 리뷰 테이블 접근, 플러그인 |
-| `anemometer/explain.py`, `anemometer/sources/` | 쿼리가 실행된 서버에서 실행계획·테이블 정의·통계 조회 (DBMS별 어댑터) |
-| `anemometer/collectors/` | MongoDB·PostgreSQL·SQL Server 통계 수집기와 `anemometer-collect` 명령 |
-| `anemometer/source_types.py` | 소스 유형별 차이 (표 머리글, 코드 강조 언어 등) |
-| `anemometer/views.py`, `anemometer/templates/` | 화면 렌더링 |
-| `anemometer/config.py`, `conf/config.sample.py` | 설정 |
-| `anemometer/db.py`, `anemometer/request_vars.py`, `anemometer/sql/`, `anemometer/util/` | 보조 모듈 |
-| `anemometer/mongo.py`, `anemometer/postgres.py`, `anemometer/mssql.py` | DBMS별 접속·공통 함수 |
+| `slowquery/web.py` | Flask 앱, 라우팅(`?action=`) |
+| `slowquery/controller.py` | 각 동작: 리포트, 그래프 검색, 쿼리 상세, 리뷰 |
+| `slowquery/report.py` | 검색 폼 값으로 집계 SQL 생성 |
+| `slowquery/model.py` | 데이터소스 설정, 리뷰 테이블 접근, 플러그인 |
+| `slowquery/explain.py`, `slowquery/sources/` | 쿼리가 실행된 서버에서 실행계획·테이블 정의·통계 조회 (DBMS별 어댑터) |
+| `slowquery/collectors/` | MongoDB·PostgreSQL·SQL Server 통계 수집기와 `slowquery-collect` 명령 |
+| `slowquery/source_types.py` | 소스 유형별 차이 (표 머리글, 코드 강조 언어 등) |
+| `slowquery/views.py`, `slowquery/templates/` | 화면 렌더링 |
+| `slowquery/config.py`, `conf/config.sample.py` | 설정 |
+| `slowquery/db.py`, `slowquery/request_vars.py`, `slowquery/sql/`, `slowquery/util/` | 보조 모듈 |
+| `slowquery/mongo.py`, `slowquery/postgres.py`, `slowquery/mssql.py` | DBMS별 접속·공통 함수 |
 | `js/`, `css/`, `img/` | 프런트엔드 파일 (PHP 버전 그대로) |
 
 ## 알려진 문제

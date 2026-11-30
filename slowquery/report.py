@@ -6,7 +6,7 @@ as requested. It is aimed at time series data: aggregate some columns
 (SUM/MIN/MAX/AVG) grouped by another.
 
 Which form fields exist, and how each value ends up in the query, is defined by
-a :class:`~anemometer.config.ReportSpec`. Every field has a chain of filters,
+a :class:`~slowquery.config.ReportSpec`. Every field has a chain of filters,
 for example::
 
     "fields": {
@@ -49,10 +49,10 @@ from datetime import datetime
 from typing import Any, Callable, NamedTuple
 from urllib.parse import quote_plus
 
-from anemometer.config import ReportSpec
-from anemometer.db import Connection, DatabaseError, Row
-from anemometer.request_vars import RequestVars
-from anemometer.util.timeutil import resolve_relative_date
+from slowquery.config import ReportSpec
+from slowquery.db import Connection, DatabaseError, Row
+from slowquery.request_vars import RequestVars
+from slowquery.util.timeutil import resolve_relative_date
 
 __all__ = ["ReportError", "SelectColumn", "TableReport", "remove_schema_name"]
 

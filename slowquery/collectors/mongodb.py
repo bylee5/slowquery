@@ -25,13 +25,13 @@ from typing import Any
 
 from pymongo import MongoClient
 
-from anemometer import mongo
-from anemometer.collectors.base import Collector, Event, Result, register, summarize_events
+from slowquery import mongo
+from slowquery.collectors.base import Collector, Event, Result, register, summarize_events
 
 __all__ = ["MongoCollector", "event_from_profile"]
 
 SYSTEM_DATABASES = frozenset({"admin", "config", "local"})
-# Commands Anemometer itself (or drivers) run that aren't application queries.
+# Commands SlowQuery itself (or drivers) run that aren't application queries.
 IGNORED_COMMANDS = frozenset(
     {
         "buildInfo",

@@ -4,9 +4,9 @@ from datetime import datetime
 
 import pytest
 
-from anemometer.util.hexconv import dec2hex
-from anemometer.util.text_table import format_table
-from anemometer.util.timeutil import resolve_relative_date, shift
+from slowquery.util.hexconv import dec2hex
+from slowquery.util.text_table import format_table
+from slowquery.util.timeutil import resolve_relative_date, shift
 from tests.conftest import golden_params, load_golden
 
 # --- dec2hex ---------------------------------------------------------------

@@ -12,12 +12,12 @@ pytest.importorskip("pymongo")
 
 from bson import json_util  # noqa: E402
 
-from anemometer import mongo  # noqa: E402
-from anemometer.collectors.cli import run_collector  # noqa: E402
-from anemometer.collectors.mongodb import event_from_profile  # noqa: E402
-from anemometer.config import Datasource, Plugins, load_config  # noqa: E402
-from anemometer.db import connect  # noqa: E402
-from anemometer.web import create_app  # noqa: E402
+from slowquery import mongo  # noqa: E402
+from slowquery.collectors.cli import run_collector  # noqa: E402
+from slowquery.collectors.mongodb import event_from_profile  # noqa: E402
+from slowquery.config import Datasource, Plugins, load_config  # noqa: E402
+from slowquery.db import connect  # noqa: E402
+from slowquery.web import create_app  # noqa: E402
 from tests.conftest import load_schema  # noqa: E402
 
 TS = datetime(2024, 3, 31, 1, 0, tzinfo=timezone.utc)
@@ -202,7 +202,7 @@ def workload(mongodb_uri):
     """A database with profiling on and a few queries run against it."""
     from pymongo import ASCENDING, MongoClient
 
-    name = f"anemometer_{uuid.uuid4().hex[:8]}"
+    name = f"slowquery_{uuid.uuid4().hex[:8]}"
     client = MongoClient(mongodb_uri)
     db = client[name]
     db.orders.insert_many(
@@ -288,7 +288,7 @@ def test_collect_and_show(mysql_db, mongodb_uri, workload):
 
 
 def test_explain_errors(mongodb_uri):
-    from anemometer.explain import ExplainError, open_explainer
+    from slowquery.explain import ExplainError, open_explainer
 
     sample = {"sample": json.dumps({"insert": "orders"}), "db_max": "x"}
     with open_explainer(lambda row: {"dbms": "mongodb", "uri": mongodb_uri}, sample) as explainer:

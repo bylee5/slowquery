@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 # Start (or stop) a throwaway MySQL server in Docker for the integration tests.
 #
-#   tools/test_mysql.sh start   # prints the ANEMOMETER_TEST_MYSQL value to export
+#   tools/test_mysql.sh start   # prints the SLOWQUERY_TEST_MYSQL value to export
 #   tools/test_mysql.sh stop
 #
-# Tests that need MySQL are skipped unless ANEMOMETER_TEST_MYSQL is set, e.g.
-#   export ANEMOMETER_TEST_MYSQL=root:test@127.0.0.1:33306
+# Tests that need MySQL are skipped unless SLOWQUERY_TEST_MYSQL is set, e.g.
+#   export SLOWQUERY_TEST_MYSQL=root:test@127.0.0.1:33306
 set -euo pipefail
 
-name="${TEST_MYSQL_CONTAINER:-anemometer-test-mysql}"
+name="${TEST_MYSQL_CONTAINER:-slowquery-test-mysql}"
 image="${TEST_MYSQL_IMAGE:-mysql:5.7}"
 port="${TEST_MYSQL_PORT:-33306}"
 password=test
@@ -24,7 +24,7 @@ start)
     fi
     for _ in $(seq 60); do
         if docker exec "$name" mysql -uroot -p"$password" -e 'SELECT 1' >/dev/null 2>&1; then
-            echo "ANEMOMETER_TEST_MYSQL=root:$password@127.0.0.1:$port"
+            echo "SLOWQUERY_TEST_MYSQL=root:$password@127.0.0.1:$port"
             exit 0
         fi
         sleep 2

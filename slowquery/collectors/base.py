@@ -22,7 +22,7 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone, tzinfo
 from typing import Any, ClassVar
 
-from anemometer.db import Connection
+from slowquery.db import Connection
 
 __all__ = [
     "Collector",
@@ -40,7 +40,7 @@ __all__ = [
 
 HistoryRow = dict[str, Any]
 
-STATE_TABLE = "anemometer_collector_state"
+STATE_TABLE = "slowquery_collector_state"
 
 _COLLECTORS: dict[str, type[Collector]] = {}
 
@@ -206,9 +206,9 @@ def register(cls: type[Collector]) -> type[Collector]:
 def collector_class(dbms: str) -> type[Collector]:
     if dbms not in _COLLECTORS:
         try:
-            importlib.import_module(f"anemometer.collectors.{dbms}")
+            importlib.import_module(f"slowquery.collectors.{dbms}")
         except ModuleNotFoundError as exc:
-            if exc.name == f"anemometer.collectors.{dbms}":
+            if exc.name == f"slowquery.collectors.{dbms}":
                 raise CollectorError(f"no collector for {dbms!r}") from None
             raise CollectorError(f"driver for {dbms} is not installed ({exc.name})") from exc
     return _COLLECTORS[dbms]

@@ -5,7 +5,7 @@ from urllib.parse import parse_qsl
 
 import pytest
 
-from anemometer.request_vars import RequestVars, parse_php_params
+from slowquery.request_vars import RequestVars, parse_php_params
 from tests.conftest import golden_params
 
 

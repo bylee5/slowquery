@@ -3,7 +3,7 @@ requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "anemometer"
+name = "slowquery"
 version = "0.1.0"
 description = "MySQL slow query log monitor (Python port of Box Anemometer)"
 license = "Apache-2.0"
@@ -25,13 +25,13 @@ dev = [
 ]
 
 [project.scripts]
-anemometer-collect = "anemometer.collectors.cli:main"
+slowquery-collect = "slowquery.collectors.cli:main"
 
 [tool.setuptools.packages.find]
-include = ["anemometer*"]
+include = ["slowquery*"]
 
 [tool.setuptools.package-data]
-anemometer = ["templates/*.html"]
+slowquery = ["templates/*.html"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

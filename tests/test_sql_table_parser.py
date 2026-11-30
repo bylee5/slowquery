@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import pytest
 
-from anemometer.sql.table_parser import parse_tables
+from slowquery.sql.table_parser import parse_tables
 from tests.conftest import golden_params
 
 

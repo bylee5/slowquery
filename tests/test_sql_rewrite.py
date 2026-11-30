@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import pytest
 
-from anemometer.sql.rewrite import QueryRewrite, QueryType
+from slowquery.sql.rewrite import QueryRewrite, QueryType
 from tests.conftest import golden_params
 
 # Cases ported from lib/TestQueryRewrite.php (PHPUnit).

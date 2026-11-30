@@ -1,10 +1,10 @@
 #/usr/bin/env bash
 
-# anemometer collection script to gather and digest slow query logs
+# slowquery collection script to gather and digest slow query logs
 # this is a quick draft script so please give feedback!
 #
 # basic usage would be to add this to cron like this:
-# */5 * * * * anemometer_collect.sh --interval 15 --history-db-host anemometer-db.example.com
+# */5 * * * * slowquery_collect.sh --interval 15 --history-db-host slowquery-db.example.com
 #
 # This will have to run as a user which has write privileges to the mysql slow log
 #
@@ -39,10 +39,10 @@ Options:
     --interval -i            The collection duration
     --rate                   Set log_slow_rate_limit (For Percona MySQL Only)
 
-    --history-db-host        Hostname of anemometer database server
-    --history-db-port        Port of anemometer database server
-    --history-db-name        Database name of anemometer database server (Default slow_query_log)
-    --history-defaults-file  Defaults file to pass to pt-query-digest for connecting to the remote anemometer database
+    --history-db-host        Hostname of slowquery database server
+    --history-db-port        Port of slowquery database server
+    --history-db-name        Database name of slowquery database server (Default slow_query_log)
+    --history-defaults-file  Defaults file to pass to pt-query-digest for connecting to the remote slowquery database
 EOF
 }
 

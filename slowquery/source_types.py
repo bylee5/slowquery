@@ -3,7 +3,7 @@
 A datasource's ``source_type`` says how its review tables were filled:
 
 * ``slow_query_log`` -- MySQL slow log digested by pt-query-digest;
-* ``mongodb``, ``mssql``, ``postgresql`` -- filled by ``anemometer-collect``
+* ``mongodb``, ``mssql``, ``postgresql`` -- filled by ``slowquery-collect``
   in the same table layout as pt-query-digest;
 * ``performance_schema`` / ``performance_schema_history`` -- MySQL 5.6
   performance_schema tables (a different layout).

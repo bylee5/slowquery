@@ -1,4 +1,4 @@
-from anemometer.source_types import digest_source_types, source_type_info
+from slowquery.source_types import digest_source_types, source_type_info
 
 
 def test_source_types():
